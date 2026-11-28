@@ -14,6 +14,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
+using System.Data.Linq;
 
 namespace standard.trans
 {
@@ -996,11 +997,18 @@ namespace standard.trans
         {
             if (dglist.CurrentRow != null)
             {
-                int selectedSoId = Convert.ToInt32(dglist.CurrentRow.Cells["soidDataGridViewTextBoxColumn"].Value);
+                int selectedSoId = Convert.ToInt32(
+                    dglist.CurrentRow.Cells["soidDataGridViewTextBoxColumn"].Value
+                );
 
-                frmCustomerVehicle frm = new frmCustomerVehicle();
+                frmCustomerVehicle frm = new frmCustomerVehicle(this);
+
                 frm.soid = selectedSoId;
+
                 frm.ShowDialog();
+
+                // Refresh Sales Order list
+                LoadData();
             }
         }
 
@@ -1190,8 +1198,11 @@ namespace standard.trans
 
 
 
-        private void ConvertSalesOrder(int sdId, bool showMessage = true)
+        public bool ConvertSalesOrder(int sdId, bool showMessage = true)
         {
+            // Important: use the ID passed by the Customer Vehicle form.
+            id = sdId;
+
             InventoryDataContext inventoryDataContext = new InventoryDataContext();
             ISingleResult<usp_salesorderdetailsSelectResult> salesOrderDetailsResult = inventoryDataContext.usp_salesorderdetailsSelect(sdId, null, null, null, null, null);
             ISingleResult<usp_salesorderSelectResult> salesOrderResult = inventoryDataContext.usp_salesorderSelect(sdId, null, null, null, null, null);
@@ -1206,10 +1217,25 @@ namespace standard.trans
             List<usp_salesorderdetailsSelectResult> com1billseparatelist = new List<usp_salesorderdetailsSelectResult>();
 
             var result = salesOrderResult.FirstOrDefault();
+
+            if (result == null)
+            {
+                if (showMessage)
+                {
+                    MessageBox.Show("Sales Order not found.");
+                }
+
+                return false;
+            }
+
             if (result.so_isclose == true)
             {
-                MessageBox.Show("This Record Already Converted to Sales", "Information", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
-                return;
+                if (showMessage)
+                {
+                    MessageBox.Show("This Record Already Converted to Sales", "Information", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+                }
+
+                return false;
             }
             //if (MessageBox.Show("Are you sure to Convert?", "Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.No)
 
@@ -1218,7 +1244,7 @@ namespace standard.trans
 
                 if (sod.com_id == 1 && sod.item_istaxable == false)
                 {
-                    if(sod.IsSeparateBill == false)
+                    if (sod.IsSeparateBill == false)
                     {
                         com1list.Add(sod);
                     }
@@ -1226,7 +1252,7 @@ namespace standard.trans
                     {
                         com1billseparatelist.Add(sod);
                     }
-                }                
+                }
                 else if (sod.com_id == 1 && sod.item_istaxable == true && sod.IsSeparateBill == false)
                 {
                     com1taxlist.Add(sod);
@@ -1260,24 +1286,17 @@ namespace standard.trans
 
                 if (stock < item.od_qty)
                 {
-                    lowStockItems.Add(
-                        $"• {itemName} (Available: {stock}, Order: {item.od_qty}, Required: {item.od_qty - stock})"
-                    );
+                    lowStockItems.Add($"• {itemName} (Available: {stock}, Order: {item.od_qty}, Required: {item.od_qty - stock})");
                 }
             }
 
             if (lowStockItems.Any())
             {
-                string message = "Insufficient stock for the following items:\n\n"
-                                 + string.Join("\n", lowStockItems);
+                string message = "Insufficient stock for the following items:\n\n" + string.Join("\n", lowStockItems);
 
-                MessageBox.Show(
-                    message,
-                    "Stock Alert",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                MessageBox.Show(message, "Stock Alert", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-                return; // STOP ENTIRE CONVERSION
+                return false; // STOP ENTIRE CONVERSION
             }
 
             if (com1list.Count > 0 && com1.com_id == 1)
@@ -1687,8 +1706,7 @@ namespace standard.trans
                     }
                     //decimal? stock = Convert.ToDecimal(item2.Cells["cStock"].Value);
                     //salesdetail.sd_totfrieght = Convert.ToDecimal(txtFrieght.Text);
-                    inventoryDataContext.usp_salesdetailsInsert(id, salesdetail.item_id, salesdetail.sd_qty, salesdetail.sd_orderqty, salesdetail.sd_rate, salesdetail.sd_costrate, salesdetail.sd_totamount, salesdetail.sd_taxpercentage, salesdetail.sd_taxamount,
-                            salesdetail.sd_unit, salesdetail.sd_unitvalue, salesdetail.sd_itemunittype, salesdetail.sd_totfrieght, salesdetail.sd_perunitrate, salesdetail.sd_odid);
+                    inventoryDataContext.usp_salesdetailsInsert(id, salesdetail.item_id, salesdetail.sd_qty, salesdetail.sd_orderqty, salesdetail.sd_rate, salesdetail.sd_costrate, salesdetail.sd_totamount, salesdetail.sd_taxpercentage, salesdetail.sd_taxamount, salesdetail.sd_unit, salesdetail.sd_unitvalue, salesdetail.sd_itemunittype, salesdetail.sd_totfrieght, salesdetail.sd_perunitrate, salesdetail.sd_odid);
 
                     inventoryDataContext.usp_salesorderdetailsUpdate(com1SOD.od_id, com1SOD.so_id, com1SOD.item_id, com1SOD.od_qty, com1SOD.od_unitvalue, 0, salesorderdetail.od_pendingqty, com1SOD.od_rate, com1SOD.com_id, com1SOD.od_istaxable);
 
@@ -1708,10 +1726,278 @@ namespace standard.trans
             if (isConverted && showMessage)
             {
                 MessageBox.Show("Record Converted successfully...", "Information", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+
+                ClearData();
+                LoadData();
             }
-            ClearData();
-            LoadData();
+
+            return isConverted;
         }
+
+        public bool ConvertSalesOrderDirectToInvoice( int soId,bool showMessage = false)
+        {
+            try
+            {
+                using (var db = new InventoryDataContext())
+                {
+                    var order = db.usp_salesorderSelect(soId, null, null, null, null, null).FirstOrDefault();
+
+                    if (order == null)
+                    {
+                        if (showMessage)
+                            MessageBox.Show("Sales Order not found.");
+
+                        return false;
+                    }
+
+                    if (order.so_isclose == true)
+                    {
+                        if (showMessage)
+                            MessageBox.Show("This Sales Order is already converted.");
+
+                        return false;
+                    }
+
+                    var orderDetails = db.usp_salesorderdetailsSelect(soId, null, null, null, null, null).ToList();
+
+                    if (!orderDetails.Any())
+                    {
+                        if (showMessage)
+                            MessageBox.Show("No items found in this Sales Order.");
+
+                        return false;
+                    }
+
+                    var ledger = db.ledgermasters.FirstOrDefault( x => x.led_id == order.led_id);
+
+                    if (ledger == null)
+                    {
+                        if (showMessage)
+                            MessageBox.Show("Customer details not found.");
+
+                        return false;
+                    }
+
+                    // Keep the same company / tax / separate-bill grouping
+                    // as the existing ConvertSalesOrder method.
+                    var com1List = orderDetails .Where(x => x.com_id == 1 && !x.item_istaxable && !x.IsSeparateBill).ToList();
+
+                    var com1TaxList = orderDetails .Where(x => x.com_id == 1 && x.item_istaxable && !x.IsSeparateBill).ToList();
+
+                    var com2List = orderDetails .Where(x => x.com_id == 2 && !x.item_istaxable && !x.IsSeparateBill).ToList();
+
+                    var com2TaxList = orderDetails .Where(x => x.com_id == 2 && x.item_istaxable && !x.IsSeparateBill).ToList();
+
+                    var separateBillList = orderDetails .Where(x => x.com_id == 1 && !x.item_istaxable && x.IsSeparateBill).ToList();
+
+                    var groups = new[]
+                    {
+                         com1List, com1TaxList, com2List, com2TaxList, separateBillList
+                    };
+
+                    // Validate stock before creating any invoice.
+                    var lowStockItems = new List<string>();
+
+                    foreach (var item in orderDetails)
+                    {
+                        decimal requiredQty = item.cat_id == 39 ? item.od_unitvalue : item.od_qty;
+
+                        decimal availableStock = db.usp_stockSelect( item.item_id, null, null, null, null).FirstOrDefault()?.stock ?? 0m;
+
+                        if (availableStock < requiredQty)
+                        {
+                            string itemName = item.item_name ?? "Unknown Item";
+
+                            lowStockItems.Add( $"{itemName} (Available: {availableStock}, Required: {requiredQty})"
+                            );
+                        }
+                    }
+
+                    if (lowStockItems.Any())
+                    {
+                        MessageBox.Show("Insufficient stock:\n\n" + string.Join("\n", lowStockItems), "Stock Alert", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                        return false;
+                    }
+
+                    // Keep all invoice creation and order updates in one transaction.
+                    db.Connection.Open();
+
+                    using (var transaction = db.Connection.BeginTransaction())
+                    {
+                        db.Transaction = transaction;
+
+                        foreach (var group in groups)
+                        {
+                            if (group.Any())
+                            {
+                                CreateDirectInvoiceFromOrderGroup(db, group, ledger.led_disper, ledger.led_isfreight);
+                            }
+                        }
+
+                        // Update the Sales Order only after all invoice groups
+                        // have been created successfully.
+                        ExecuteAndClose(db.usp_salesorderUpdate(order.so_id, order.so_refno, order.so_date, order.led_id, order.so_totqty, "Fully Converted",  global.ucode, global.sysdate, true));
+
+                        transaction.Commit();
+                    }
+
+                    if (showMessage)
+                    {
+                        MessageBox.Show("Sales Order converted directly to Invoice successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Direct Invoice Conversion Failed:\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                return false;
+            }
+        }
+
+        private void CreateDirectInvoiceFromOrderGroup(InventoryDataContext db, List<usp_salesorderdetailsSelectResult> items, decimal discountPercentage, bool isFreight)
+        {
+            if (items == null || items.Count == 0)
+                return;
+
+            var firstItem = items.First();
+
+            decimal totalQty = 0m;
+            decimal totalAmount = 0m;
+            decimal totalCost = 0m;
+            decimal totalTax = 0m;
+            decimal totalFreight = 0m;
+
+            var calculatedItems = new List<dynamic>();
+
+            // Calculate each item exactly as the Sales screen does.
+            foreach (var item in items)
+            {
+                decimal qty = item.od_qty;
+                decimal unitValue = item.od_unitvalue;
+                decimal perUnitRate = item.od_rate;
+                decimal taxPercentage = item.item_taxpercentage;
+                decimal costRate = item.item_costrate;
+
+                decimal rate = perUnitRate * item.item_quantity;
+
+                // Special calculation for category 39.
+                if (item.cat_id == 39)
+                {
+                    rate = unitValue * perUnitRate;
+                }
+
+                decimal baseAmount = rate * qty;
+                decimal taxAmount = baseAmount * taxPercentage / 100m;
+                decimal lineAmount = baseAmount + taxAmount;
+                decimal costAmount = costRate * qty;
+
+                decimal freightAmount = 0m;
+
+                if (isFreight && item.cat_id != 39)
+                {
+                    freightAmount = unitValue * qty;
+                }
+
+                totalQty += qty;
+                totalAmount += lineAmount;
+                totalCost += costAmount;
+                totalTax += taxAmount;
+                totalFreight += freightAmount;
+
+                calculatedItems.Add(new
+                {
+                    Item = item,
+                    Qty = qty,
+                    Rate = rate,
+                    CostRate = costRate,
+                    Amount = lineAmount,
+                    TaxPercentage = taxPercentage,
+                    TaxAmount = taxAmount,
+                    Freight = freightAmount,
+                    UnitValue = unitValue
+                });
+            }
+
+            // Same discount and total calculation used by frmSales.calacTotal().
+            decimal discountAmount = totalAmount * discountPercentage / 100m;
+
+            decimal packingCharge = 0m;
+
+            decimal profit = totalAmount - (totalCost + discountAmount);
+
+            decimal netAmount = totalAmount + packingCharge - discountAmount;
+
+            decimal finalNetAmount = Math.Round(netAmount);
+
+            decimal roundAmount = finalNetAmount - netAmount;
+
+            decimal taxPercentageHeader = calculatedItems.Count > 0 ? calculatedItems[0].TaxPercentage : 0m;
+
+            bool isTaxable = totalTax > 0m;
+
+            // Generate invoice number.
+            long? invoiceNumber = 0L;
+
+            db.usp_setYearNo("sal_no", global.sysdate, ref invoiceNumber, firstItem.com_id);
+
+            // IMPORTANT:
+            // Use a separate variable for the new Sales ID.
+            // Do not reuse the Sales Order ID.
+            long? salesId = 0L;
+
+            // Insert as a normal Sales Save record.
+            // sm_isdraft = true, matching frmSales.cmdsave_Click().
+            ExecuteAndClose(db.usp_salesmasterInsert(ref salesId, "S", invoiceNumber, firstItem.so_date, firstItem.led_id, totalQty, totalAmount, calculatedItems.Count, profit, discountAmount, totalTax, taxPercentageHeader, packingCharge, finalNetAmount, 0m, 0m, 0m, roundAmount, false, false, global.ucode, global.sysdate, "", false,
+            true, firstItem.so_id, firstItem.com_id, isTaxable, false, firstItem.led_agid));
+
+            if (!salesId.HasValue || salesId.Value <= 0)
+                throw new Exception("Unable to create Sales Invoice.");
+
+            foreach (var calculated in calculatedItems)
+            {
+                var item = calculated.Item;
+
+                decimal qty = calculated.Qty;
+                decimal unitValue = calculated.UnitValue;
+
+                // Insert Sales Detail.
+                // Insert Sales Detail
+                ExecuteAndClose(db.usp_salesdetailsInsert(salesId, item.item_id, qty, qty, calculated.Rate, calculated.CostRate, calculated.Amount, calculated.TaxPercentage, calculated.TaxAmount, item.item_unit, unitValue, item.item_unittype, calculated.Freight, item.od_rate, item.od_id));
+                // Update Sales Order detail quantities.
+                decimal soldQty =item.cat_id == 39? item.od_unitvalue: qty;
+
+                decimal originalQty = item.cat_id == 39 ? item.od_unitvalue : item.od_qty;
+
+                decimal pendingQty = Math.Max(0m, originalQty - soldQty);
+
+                ExecuteAndClose(
+                     db.usp_salesorderdetailsUpdate(item.od_id, item.so_id, item.item_id, item.od_qty, item.od_unitvalue, soldQty, pendingQty, item.od_rate, item.com_id, item.od_istaxable));
+
+                // Update stock.
+                decimal stockQty = item.cat_id == 39 ? unitValue : qty;
+
+                        ExecuteAndClose(db.usp_stockInsert(salesId, "SALES", item.item_id, item.com_id, 0m, stockQty, global.sysdate));
+            }
+        }
+
+        private void ExecuteAndClose<T>(ISingleResult<T> result)
+        {
+            if (result == null)
+                return;
+
+            using (result)
+            {
+                foreach (var row in result)
+                {
+                    // Consume the result.
+                }
+            }
+        }
+
 
         private void dglist_KeyDown(object sender, KeyEventArgs e)
         {
@@ -1805,10 +2091,7 @@ namespace standard.trans
 
                 if (catData != null)
                 {
-                    string companyName = inventoryDataContext.companies
-                        .Where(c => c.com_id == catData.com_id)
-                        .Select(c => c.com_name)
-                        .SingleOrDefault();
+                    string companyName = inventoryDataContext.companies .Where(c => c.com_id == catData.com_id).Select(c => c.com_name).SingleOrDefault();
 
                     dgvSales["cCompany", dgvSales.RowCount - 1].Value = companyName;
                 }
@@ -2649,7 +2932,7 @@ namespace standard.trans
             this.tablemain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tablemain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 100F));
             this.tablemain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 60F));
-            this.tablemain.Size = new System.Drawing.Size(1646, 747);
+            this.tablemain.Size = new System.Drawing.Size(1284, 701);
             this.tablemain.TabIndex = 0;
             // 
             // tableentry
@@ -2683,7 +2966,7 @@ namespace standard.trans
             this.tableentry.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableentry.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableentry.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableentry.Size = new System.Drawing.Size(1632, 86);
+            this.tableentry.Size = new System.Drawing.Size(1270, 86);
             this.tableentry.TabIndex = 4;
             // 
             // chkIsFrieght
@@ -2693,7 +2976,7 @@ namespace standard.trans
             this.chkIsFrieght.ForeColor = System.Drawing.Color.Red;
             this.chkIsFrieght.Location = new System.Drawing.Point(1228, 46);
             this.chkIsFrieght.Name = "chkIsFrieght";
-            this.chkIsFrieght.Size = new System.Drawing.Size(385, 37);
+            this.chkIsFrieght.Size = new System.Drawing.Size(298, 29);
             this.chkIsFrieght.TabIndex = 12;
             this.chkIsFrieght.Text = "Frieght Charge Applicable";
             this.chkIsFrieght.UseVisualStyleBackColor = true;
@@ -2704,10 +2987,10 @@ namespace standard.trans
             this.lblopno.AutoSize = true;
             this.lblopno.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblopno.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblopno.Location = new System.Drawing.Point(5, 7);
+            this.lblopno.Location = new System.Drawing.Point(5, 10);
             this.lblopno.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblopno.Name = "lblopno";
-            this.lblopno.Size = new System.Drawing.Size(91, 29);
+            this.lblopno.Size = new System.Drawing.Size(74, 23);
             this.lblopno.TabIndex = 1;
             this.lblopno.Text = "Bill No";
             // 
@@ -2717,10 +3000,10 @@ namespace standard.trans
             this.lbldate.AutoSize = true;
             this.lbldate.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbldate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lbldate.Location = new System.Drawing.Point(5, 50);
+            this.lbldate.Location = new System.Drawing.Point(5, 53);
             this.lbldate.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lbldate.Name = "lbldate";
-            this.lbldate.Size = new System.Drawing.Size(113, 29);
+            this.lbldate.Size = new System.Drawing.Size(91, 23);
             this.lbldate.TabIndex = 2;
             this.lbldate.Text = "Bill Date";
             // 
@@ -2733,7 +3016,7 @@ namespace standard.trans
             this.dtpsaldate.Location = new System.Drawing.Point(132, 50);
             this.dtpsaldate.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.dtpsaldate.Name = "dtpsaldate";
-            this.dtpsaldate.Size = new System.Drawing.Size(193, 36);
+            this.dtpsaldate.Size = new System.Drawing.Size(193, 30);
             this.dtpsaldate.TabIndex = 1;
             this.dtpsaldate.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dtpsaldate_KeyDown);
             // 
@@ -2750,7 +3033,7 @@ namespace standard.trans
             this.txtopno.Name = "txtopno";
             this.txtopno.ReadOnly = true;
             this.txtopno.RightAlign = true;
-            this.txtopno.Size = new System.Drawing.Size(193, 36);
+            this.txtopno.Size = new System.Drawing.Size(193, 30);
             this.txtopno.TabIndex = 0;
             this.txtopno.TabStop = false;
             this.txtopno.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -2768,10 +3051,10 @@ namespace standard.trans
             this.tableentry.SetColumnSpan(this.lblRateType, 2);
             this.lblRateType.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.lblRateType.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(192)))), ((int)(((byte)(0)))));
-            this.lblRateType.Location = new System.Drawing.Point(335, 50);
+            this.lblRateType.Location = new System.Drawing.Point(335, 53);
             this.lblRateType.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblRateType.Name = "lblRateType";
-            this.lblRateType.Size = new System.Drawing.Size(21, 29);
+            this.lblRateType.Size = new System.Drawing.Size(16, 23);
             this.lblRateType.TabIndex = 10;
             this.lblRateType.Text = ".";
             this.lblRateType.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -2783,10 +3066,10 @@ namespace standard.trans
             this.tableentry.SetColumnSpan(this.lblAddress, 3);
             this.lblAddress.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.lblAddress.ForeColor = System.Drawing.Color.Red;
-            this.lblAddress.Location = new System.Drawing.Point(610, 50);
+            this.lblAddress.Location = new System.Drawing.Point(610, 53);
             this.lblAddress.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblAddress.Name = "lblAddress";
-            this.lblAddress.Size = new System.Drawing.Size(21, 29);
+            this.lblAddress.Size = new System.Drawing.Size(16, 23);
             this.lblAddress.TabIndex = 10;
             this.lblAddress.Text = ".";
             this.lblAddress.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -2797,10 +3080,10 @@ namespace standard.trans
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.label2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.label2.Location = new System.Drawing.Point(902, 7);
+            this.label2.Location = new System.Drawing.Point(902, 10);
             this.label2.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(60, 29);
+            this.label2.Size = new System.Drawing.Size(48, 23);
             this.label2.TabIndex = 10;
             this.label2.Text = "City";
             this.label2.Visible = false;
@@ -2818,7 +3101,7 @@ namespace standard.trans
             this.cboCity.Location = new System.Drawing.Point(1230, 7);
             this.cboCity.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cboCity.Name = "cboCity";
-            this.cboCity.Size = new System.Drawing.Size(166, 37);
+            this.cboCity.Size = new System.Drawing.Size(35, 31);
             this.cboCity.TabIndex = 2;
             this.cboCity.ValueMember = "led_id";
             this.cboCity.Visible = false;
@@ -2834,10 +3117,10 @@ namespace standard.trans
             this.lblfrom.AutoSize = true;
             this.lblfrom.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblfrom.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblfrom.Location = new System.Drawing.Point(435, 7);
+            this.lblfrom.Location = new System.Drawing.Point(435, 10);
             this.lblfrom.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblfrom.Name = "lblfrom";
-            this.lblfrom.Size = new System.Drawing.Size(128, 29);
+            this.lblfrom.Size = new System.Drawing.Size(102, 23);
             this.lblfrom.TabIndex = 10;
             this.lblfrom.Text = "Customer";
             // 
@@ -2853,7 +3136,7 @@ namespace standard.trans
             this.cboissueto.Location = new System.Drawing.Point(610, 7);
             this.cboissueto.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cboissueto.Name = "cboissueto";
-            this.cboissueto.Size = new System.Drawing.Size(261, 37);
+            this.cboissueto.Size = new System.Drawing.Size(261, 31);
             this.cboissueto.TabIndex = 3;
             this.cboissueto.ValueMember = "led_id";
             this.cboissueto.SelectedValueChanged += new System.EventHandler(this.cbopurfrom_SelectedValueChanged);
@@ -2869,10 +3152,10 @@ namespace standard.trans
             this.lbltitle.AutoSize = true;
             this.lbltitle.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbltitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lbltitle.Location = new System.Drawing.Point(733, 4);
+            this.lbltitle.Location = new System.Drawing.Point(569, 7);
             this.lbltitle.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lbltitle.Name = "lbltitle";
-            this.lbltitle.Size = new System.Drawing.Size(180, 29);
+            this.lbltitle.Size = new System.Drawing.Size(145, 23);
             this.lbltitle.TabIndex = 3;
             this.lbltitle.Text = "SALES ORDER";
             // 
@@ -2890,13 +3173,13 @@ namespace standard.trans
             this.tablecmd.Controls.Add(this.cmdclose, 4, 0);
             this.tablecmd.Controls.Add(this.cmdview, 3, 0);
             this.tablecmd.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tablecmd.Location = new System.Drawing.Point(7, 692);
+            this.tablecmd.Location = new System.Drawing.Point(7, 646);
             this.tablecmd.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.tablecmd.Name = "tablecmd";
             this.tablecmd.RowCount = 1;
             this.tablecmd.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tablecmd.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 46F));
-            this.tablecmd.Size = new System.Drawing.Size(1632, 46);
+            this.tablecmd.Size = new System.Drawing.Size(1270, 46);
             this.tablecmd.TabIndex = 3;
             // 
             // lblGSTIN
@@ -2905,10 +3188,10 @@ namespace standard.trans
             this.lblGSTIN.AutoSize = true;
             this.lblGSTIN.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.lblGSTIN.ForeColor = System.Drawing.Color.Red;
-            this.lblGSTIN.Location = new System.Drawing.Point(5, 8);
+            this.lblGSTIN.Location = new System.Drawing.Point(5, 11);
             this.lblGSTIN.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblGSTIN.Name = "lblGSTIN";
-            this.lblGSTIN.Size = new System.Drawing.Size(21, 29);
+            this.lblGSTIN.Size = new System.Drawing.Size(16, 23);
             this.lblGSTIN.TabIndex = 11;
             this.lblGSTIN.Text = ".";
             // 
@@ -2917,7 +3200,7 @@ namespace standard.trans
             this.cmdsave.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.cmdsave.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.cmdsave.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(66)))), ((int)(((byte)(122)))));
-            this.cmdsave.Location = new System.Drawing.Point(1117, 7);
+            this.cmdsave.Location = new System.Drawing.Point(755, 7);
             this.cmdsave.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cmdsave.Name = "cmdsave";
             this.cmdsave.Size = new System.Drawing.Size(120, 32);
@@ -2931,7 +3214,7 @@ namespace standard.trans
             this.cmdrefresh.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.cmdrefresh.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.cmdrefresh.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(66)))), ((int)(((byte)(122)))));
-            this.cmdrefresh.Location = new System.Drawing.Point(1247, 7);
+            this.cmdrefresh.Location = new System.Drawing.Point(885, 7);
             this.cmdrefresh.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cmdrefresh.Name = "cmdrefresh";
             this.cmdrefresh.Size = new System.Drawing.Size(120, 32);
@@ -2945,7 +3228,7 @@ namespace standard.trans
             this.cmdclose.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.cmdclose.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.cmdclose.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(66)))), ((int)(((byte)(122)))));
-            this.cmdclose.Location = new System.Drawing.Point(1507, 7);
+            this.cmdclose.Location = new System.Drawing.Point(1145, 7);
             this.cmdclose.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cmdclose.Name = "cmdclose";
             this.cmdclose.Size = new System.Drawing.Size(120, 32);
@@ -2959,7 +3242,7 @@ namespace standard.trans
             this.cmdview.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.cmdview.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.cmdview.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(66)))), ((int)(((byte)(122)))));
-            this.cmdview.Location = new System.Drawing.Point(1377, 7);
+            this.cmdview.Location = new System.Drawing.Point(1015, 7);
             this.cmdview.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cmdview.Name = "cmdview";
             this.cmdview.Size = new System.Drawing.Size(120, 32);
@@ -2988,13 +3271,13 @@ namespace standard.trans
             this.tablesum.Controls.Add(this.txttotqty, 1, 0);
             this.tablesum.Controls.Add(this.tableLayoutPanel2, 11, 0);
             this.tablesum.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tablesum.Location = new System.Drawing.Point(7, 590);
+            this.tablesum.Location = new System.Drawing.Point(7, 544);
             this.tablesum.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.tablesum.Name = "tablesum";
             this.tablesum.RowCount = 2;
             this.tablesum.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tablesum.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tablesum.Size = new System.Drawing.Size(1632, 86);
+            this.tablesum.Size = new System.Drawing.Size(1270, 86);
             this.tablesum.TabIndex = 2;
             // 
             // lbltotqty
@@ -3003,10 +3286,10 @@ namespace standard.trans
             this.lbltotqty.AutoSize = true;
             this.lbltotqty.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbltotqty.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lbltotqty.Location = new System.Drawing.Point(5, 7);
+            this.lbltotqty.Location = new System.Drawing.Point(5, 10);
             this.lbltotqty.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lbltotqty.Name = "lbltotqty";
-            this.lbltotqty.Size = new System.Drawing.Size(74, 29);
+            this.lbltotqty.Size = new System.Drawing.Size(59, 23);
             this.lbltotqty.TabIndex = 2;
             this.lbltotqty.Text = "Total";
             // 
@@ -3023,7 +3306,7 @@ namespace standard.trans
             this.txttotqty.Name = "txttotqty";
             this.txttotqty.ReadOnly = true;
             this.txttotqty.RightAlign = true;
-            this.txttotqty.Size = new System.Drawing.Size(100, 36);
+            this.txttotqty.Size = new System.Drawing.Size(100, 30);
             this.txttotqty.TabIndex = 5;
             this.txttotqty.TabStop = false;
             this.txttotqty.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -3052,7 +3335,7 @@ namespace standard.trans
             this.pnlentry.Location = new System.Drawing.Point(7, 146);
             this.pnlentry.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.pnlentry.Name = "pnlentry";
-            this.pnlentry.Size = new System.Drawing.Size(1632, 428);
+            this.pnlentry.Size = new System.Drawing.Size(1270, 382);
             this.pnlentry.TabIndex = 1;
             // 
             // dgvSales
@@ -3102,7 +3385,7 @@ namespace standard.trans
             this.dgvSales.RowsDefaultCellStyle = dataGridViewCellStyle11;
             this.dgvSales.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
             this.dgvSales.ShowCellToolTips = false;
-            this.dgvSales.Size = new System.Drawing.Size(1632, 428);
+            this.dgvSales.Size = new System.Drawing.Size(1270, 382);
             this.dgvSales.TabIndex = 0;
             this.dgvSales.CellEndEdit += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvSales_CellEndEdit);
             this.dgvSales.EditingControlShowing += new System.Windows.Forms.DataGridViewEditingControlShowingEventHandler(this.dgvSales_EditingControlShowing);
@@ -3328,7 +3611,7 @@ namespace standard.trans
             this.pnlview.Location = new System.Drawing.Point(0, 0);
             this.pnlview.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.pnlview.Name = "pnlview";
-            this.pnlview.Size = new System.Drawing.Size(1646, 747);
+            this.pnlview.Size = new System.Drawing.Size(1284, 701);
             this.pnlview.TabIndex = 12;
             // 
             // tableview
@@ -3348,7 +3631,7 @@ namespace standard.trans
             this.tableview.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 110F));
             this.tableview.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableview.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
-            this.tableview.Size = new System.Drawing.Size(1646, 747);
+            this.tableview.Size = new System.Drawing.Size(1284, 701);
             this.tableview.TabIndex = 0;
             // 
             // lblsubtitle
@@ -3357,10 +3640,10 @@ namespace standard.trans
             this.lblsubtitle.AutoSize = true;
             this.lblsubtitle.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblsubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblsubtitle.Location = new System.Drawing.Point(685, 3);
+            this.lblsubtitle.Location = new System.Drawing.Point(536, 7);
             this.lblsubtitle.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblsubtitle.Name = "lblsubtitle";
-            this.lblsubtitle.Size = new System.Drawing.Size(275, 33);
+            this.lblsubtitle.Size = new System.Drawing.Size(212, 25);
             this.lblsubtitle.TabIndex = 4;
             this.lblsubtitle.Text = "SALES ORDER LIST";
             // 
@@ -3407,7 +3690,7 @@ namespace standard.trans
             this.dglist.RowHeadersWidth = 51;
             this.dglist.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
             this.dglist.ShowCellToolTips = false;
-            this.dglist.Size = new System.Drawing.Size(1632, 567);
+            this.dglist.Size = new System.Drawing.Size(1270, 521);
             this.dglist.TabIndex = 1;
             this.dglist.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dglist_CellContentClick);
             this.dglist.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dglist_CellDoubleClick);
@@ -3593,7 +3876,7 @@ namespace standard.trans
             this.tableLayoutPanel1.RowCount = 2;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(1636, 104);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(1274, 104);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // dtptdate
@@ -3602,10 +3885,10 @@ namespace standard.trans
             this.dtptdate.CustomFormat = "dd-MM-yyyy";
             this.dtptdate.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.dtptdate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtptdate.Location = new System.Drawing.Point(274, 6);
+            this.dtptdate.Location = new System.Drawing.Point(274, 9);
             this.dtptdate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.dtptdate.Name = "dtptdate";
-            this.dtptdate.Size = new System.Drawing.Size(159, 39);
+            this.dtptdate.Size = new System.Drawing.Size(159, 33);
             this.dtptdate.TabIndex = 1;
             this.dtptdate.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dtptdate_KeyDown);
             // 
@@ -3619,10 +3902,10 @@ namespace standard.trans
             this.cboCustomerView.DisplayMember = "led_name";
             this.cboCustomerView.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboCustomerView.FormattingEnabled = true;
-            this.cboCustomerView.Location = new System.Drawing.Point(871, 6);
+            this.cboCustomerView.Location = new System.Drawing.Point(871, 9);
             this.cboCustomerView.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cboCustomerView.Name = "cboCustomerView";
-            this.cboCustomerView.Size = new System.Drawing.Size(265, 39);
+            this.cboCustomerView.Size = new System.Drawing.Size(265, 33);
             this.cboCustomerView.TabIndex = 5;
             this.cboCustomerView.ValueMember = "led_id";
             this.cboCustomerView.KeyDown += new System.Windows.Forms.KeyEventHandler(this.cboCustomerView_KeyDown);
@@ -3637,10 +3920,10 @@ namespace standard.trans
             this.lblfdate.AutoSize = true;
             this.lblfdate.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblfdate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblfdate.Location = new System.Drawing.Point(4, 0);
+            this.lblfdate.Location = new System.Drawing.Point(4, 13);
             this.lblfdate.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblfdate.Name = "lblfdate";
-            this.lblfdate.Size = new System.Drawing.Size(62, 52);
+            this.lblfdate.Size = new System.Drawing.Size(62, 25);
             this.lblfdate.TabIndex = 0;
             this.lblfdate.Text = "Date";
             // 
@@ -3651,10 +3934,10 @@ namespace standard.trans
             this.dtpfdate.CustomFormat = "dd-MM-yyyy";
             this.dtpfdate.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.dtpfdate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpfdate.Location = new System.Drawing.Point(78, 6);
+            this.dtpfdate.Location = new System.Drawing.Point(78, 9);
             this.dtpfdate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.dtpfdate.Name = "dtpfdate";
-            this.dtpfdate.Size = new System.Drawing.Size(168, 39);
+            this.dtpfdate.Size = new System.Drawing.Size(168, 33);
             this.dtpfdate.TabIndex = 0;
             this.dtpfdate.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dtpfdate_KeyDown);
             // 
@@ -3680,10 +3963,10 @@ namespace standard.trans
             this.lblhyp.AutoSize = true;
             this.lblhyp.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblhyp.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblhyp.Location = new System.Drawing.Point(254, 9);
+            this.lblhyp.Location = new System.Drawing.Point(254, 13);
             this.lblhyp.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblhyp.Name = "lblhyp";
-            this.lblhyp.Size = new System.Drawing.Size(12, 33);
+            this.lblhyp.Size = new System.Drawing.Size(12, 25);
             this.lblhyp.TabIndex = 4;
             this.lblhyp.Text = "-";
             // 
@@ -3696,10 +3979,10 @@ namespace standard.trans
             this.cboCityView.DisplayMember = "led_address2";
             this.cboCityView.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboCityView.FormattingEnabled = true;
-            this.cboCityView.Location = new System.Drawing.Point(504, 6);
+            this.cboCityView.Location = new System.Drawing.Point(504, 9);
             this.cboCityView.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cboCityView.Name = "cboCityView";
-            this.cboCityView.Size = new System.Drawing.Size(230, 39);
+            this.cboCityView.Size = new System.Drawing.Size(230, 33);
             this.cboCityView.TabIndex = 3;
             this.cboCityView.ValueMember = "led_id";
             this.cboCityView.SelectedValueChanged += new System.EventHandler(this.cboCityView_SelectedValueChanged);
@@ -3715,10 +3998,10 @@ namespace standard.trans
             this.label5.AutoSize = true;
             this.label5.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.label5.Location = new System.Drawing.Point(441, 0);
+            this.label5.Location = new System.Drawing.Point(441, 13);
             this.label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(52, 52);
+            this.label5.Size = new System.Drawing.Size(53, 25);
             this.label5.TabIndex = 2;
             this.label5.Text = "City";
             // 
@@ -3791,10 +4074,10 @@ namespace standard.trans
             this.label6.AutoSize = true;
             this.label6.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.label6.Location = new System.Drawing.Point(742, 0);
+            this.label6.Location = new System.Drawing.Point(742, 13);
             this.label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(118, 52);
+            this.label6.Size = new System.Drawing.Size(113, 25);
             this.label6.TabIndex = 4;
             this.label6.Text = "Customer";
             // 
@@ -3804,19 +4087,19 @@ namespace standard.trans
             this.lblBillNo.AutoSize = true;
             this.lblBillNo.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblBillNo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblBillNo.Location = new System.Drawing.Point(638, 61);
+            this.lblBillNo.Location = new System.Drawing.Point(661, 65);
             this.lblBillNo.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblBillNo.Name = "lblBillNo";
-            this.lblBillNo.Size = new System.Drawing.Size(96, 33);
+            this.lblBillNo.Size = new System.Drawing.Size(73, 25);
             this.lblBillNo.TabIndex = 31;
             this.lblBillNo.Text = "BillNo";
             // 
             // txtSearchBillNo
             // 
             this.txtSearchBillNo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.txtSearchBillNo.Location = new System.Drawing.Point(741, 58);
+            this.txtSearchBillNo.Location = new System.Drawing.Point(741, 61);
             this.txtSearchBillNo.Name = "txtSearchBillNo";
-            this.txtSearchBillNo.Size = new System.Drawing.Size(123, 39);
+            this.txtSearchBillNo.Size = new System.Drawing.Size(123, 33);
             this.txtSearchBillNo.TabIndex = 7;
             this.txtSearchBillNo.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtSearchBillNo_KeyDown_1);
             // 
@@ -3841,10 +4124,10 @@ namespace standard.trans
             // 
             // frmSalesOrder
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(16F, 31F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(13F, 25F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(219)))), ((int)(((byte)(254)))));
-            this.ClientSize = new System.Drawing.Size(1646, 747);
+            this.ClientSize = new System.Drawing.Size(1284, 701);
             this.Controls.Add(this.tablemain);
             this.Controls.Add(this.pnlview);
             this.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -3884,10 +4167,7 @@ namespace standard.trans
         {
             using (InventoryDataContext db = new InventoryDataContext())
             {
-                var phone = db.ledgermasters
-                             .Where(a => a.led_id == ledgerId)
-                             .Select(a => a.led_ownerphone)
-                             .FirstOrDefault(); // Get the first matching record or null
+                var phone = db.ledgermasters.Where(a => a.led_id == ledgerId).Select(a => a.led_ownerphone).FirstOrDefault(); // Get the first matching record or null
 
                 return phone ?? ""; // Return empty string if null
             }

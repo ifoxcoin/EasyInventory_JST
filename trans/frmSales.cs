@@ -19,6 +19,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
+using System.Configuration;
 
 namespace standard.trans
 {
@@ -1526,34 +1527,34 @@ dtpfdate.Value = financialYearStart;
                     frmRpt.reportview.RefreshReport();
                     frmRpt.ShowDialog();
 
-                    //byte[] reportBytes = frmRpt.reportview.LocalReport.Render("PDF");
+                   // byte[] reportBytes = frmRpt.reportview.LocalReport.Render("PDF");
 
-                    //string downloadsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-                    //string todayDate = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
-                    //string Name = cboissueto.Text.Trim();
-                    //string baseFileName = cboCity.Text + "_" + Name + "_" + todayDate + "_" + "receipt";
-                    //string pdfFilePath = Path.Combine(downloadsPath, baseFileName + ".pdf");
+                   // string downloadsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+                   // string todayDate = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
+                   // string Name = cboissueto.Text.Trim();
+                   // string baseFileName = cboCity.Text + "_" + Name + "_" + todayDate + "_" + "receipt";
+                   // string pdfFilePath = Path.Combine(downloadsPath, baseFileName + ".pdf");
 
-                    //File.WriteAllBytes(pdfFilePath, reportBytes);
+                   // File.WriteAllBytes(pdfFilePath, reportBytes);
 
-                    //frmRpt.ShowDialog();
+                   // frmRpt.ShowDialog();
 
-                    // Ask to send via WhatsApp
-                    //DialogResult result = MessageBox.Show("Do you want to send this bill via WhatsApp?", "Send to WhatsApp", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                    //if (result == DialogResult.Yes)
-                    //{
-                    //    int ledgerId = Convert.ToInt32(cboissueto.SelectedValue);
-                    //    string customerPhone = GetCustomerPhoneNumber(ledgerId);
+                   // Ask to send via WhatsApp
+                   //DialogResult result = MessageBox.Show("Do you want to send this bill via WhatsApp?", "Send to WhatsApp", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                   // if (result == DialogResult.Yes)
+                   // {
+                   //     int ledgerId = Convert.ToInt32(cboissueto.SelectedValue);
+                   //     string customerPhone = GetCustomerPhoneNumber(ledgerId);
 
-                    //    if (!string.IsNullOrEmpty(customerPhone))
-                    //    {
-                    //        SendViaWhatsApp(customerPhone, pdfFilePath);
-                    //    }
-                    //    else
-                    //    {
-                    //        MessageBox.Show("Customer phone number not found!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    //    }
-                    //}
+                   //     if (!string.IsNullOrEmpty(customerPhone))
+                   //     {
+                   //         SendViaWhatsApp(customerPhone, pdfFilePath);
+                   //     }
+                   //     else
+                   //     {
+                   //         MessageBox.Show("Customer phone number not found!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                   //     }
+                   // }
                 }
             }
         }
@@ -1900,7 +1901,7 @@ dtpfdate.Value = financialYearStart;
                     salesmaster salesmaster = inventoryDataContext.salesmasters.FirstOrDefault(x => x.sm_id == master.sm_id);
                     inventoryDataContext.usp_salesmasterUpdate(salesmaster.sm_id, salesmaster.sm_bookno, salesmaster.sm_refno, salesmaster.sm_date, salesmaster.led_id, salesmaster.sm_totqty, salesmaster.sm_totamount, salesmaster.sm_itemcount, salesmaster.sm_profit, salesmaster.sm_disamount, salesmaster.sm_taxamount, salesmaster.sm_taxpercentage, salesmaster.sm_packingcharge, salesmaster.sm_netamount, salesmaster.sm_received, salesmaster.sm_paidcommission, salesmaster.sm_paidpacking, salesmaster.sm_roundamount, salesmaster.sm_iscommissionclose, salesmaster.sm_ispackingclose, global.ucode, global.sysdate, salesmaster.sm_desc, salesmaster.sm_isclose, salesmaster.sm_isdraft, salesmaster.so_id, salesmaster.com_id, salesmaster.sm_istaxable, false, guid, salesmaster.sm_agid);
                 }
-                string companyName = master.com_id == 2 ? "JEYAKKODI TRADERS 2026-2027" : master.com_id == 1 ? "SAAMY TRADE LINKS 2026-2027" : "Unknown Company";
+                string companyName = master.com_id == 2 ? "Jeyakkodi Test Company" : master.com_id == 1 ? "Saamy Test Company" : "Unknown Company";
 
                 string Ledger = master.com_id == 2 ? master.led_name : master.com_id == 1 ? master.led_stlname : null;
                 Ledger = System.Net.WebUtility.HtmlDecode(Ledger);
@@ -1952,7 +1953,7 @@ dtpfdate.Value = financialYearStart;
                     xml.AppendLine("        <TALLYMESSAGE xmlns:UDF=\"TallyUDF\">");
                     xml.AppendLine($"          <VOUCHER REMOTEID=\"{guid}\" VCHTYPE=\"Gst Sales\" ACTION=\"{action}\" GUID=\"{guid}\" OBJVIEW=\"Invoice Voucher View\">");
 
-                    xml.AppendLine($"            <DATE>{date}</DATE>");
+                    xml.AppendLine($"            <DATE>20260101</DATE>");
                     xml.AppendLine($"            <GUID>{guid}</GUID>");
                     xml.AppendLine($"            <VOUCHERNUMBER>{voucherNumber}</VOUCHERNUMBER>");
                     xml.AppendLine($"            <PARTYLEDGERNAME>{partyLedger}</PARTYLEDGERNAME>");
@@ -2087,7 +2088,7 @@ dtpfdate.Value = financialYearStart;
                     xml.AppendLine("        <TALLYMESSAGE xmlns:UDF=\"TallyUDF\">");
                     xml.AppendLine($"          <VOUCHER REMOTEID=\"{guid}\" VCHTYPE=\"GST SALES T\"ACTION=\"{action}\" GUID=\"{guid}\" OBJVIEW=\"Invoice Voucher View\">");
 
-                    xml.AppendLine($"            <DATE>{date}</DATE>");
+                    xml.AppendLine($"            <DATE>20260101</DATE>");
                     xml.AppendLine($"            <GUID>{guid}</GUID>");
                     xml.AppendLine($"            <VOUCHERNUMBER>{voucherNumber}</VOUCHERNUMBER>");
                     xml.AppendLine($"            <ISMANUALVCHNO>No</ISMANUALVCHNO>");
@@ -2297,7 +2298,7 @@ dtpfdate.Value = financialYearStart;
                     xml.AppendLine("        <TALLYMESSAGE xmlns:UDF=\"TallyUDF\">");
                     xml.AppendLine($"          <VOUCHER REMOTEID=\"{guid}\" VCHTYPE=\"GST SALES N\" ACTION=\"{action}\" GUID=\"{guid}\" OBJVIEW=\"Invoice Voucher View\">");
 
-                    xml.AppendLine($"            <DATE>{date}</DATE>");
+                    xml.AppendLine($"            <DATE>20260101</DATE>");
                     xml.AppendLine($"            <GUID>{guid}</GUID>");
                     xml.AppendLine($"            <VOUCHERNUMBER>{voucherNumber}</VOUCHERNUMBER>");
                     xml.AppendLine($"            <ISMANUALVCHNO>No</ISMANUALVCHNO>");
@@ -2431,7 +2432,7 @@ dtpfdate.Value = financialYearStart;
                     xml.AppendLine("        <TALLYMESSAGE xmlns:UDF=\"TallyUDF\">");
                     xml.AppendLine($"          <VOUCHER REMOTEID=\"{guid}\" VCHTYPE=\"TAXABLE SALES (GST)\" ACTION=\"{action}\" GUID=\"{guid}\" OBJVIEW=\"Invoice Voucher View\">");
 
-                    xml.AppendLine($"            <DATE>{date}</DATE>");
+                    xml.AppendLine($"            <DATE>20260101</DATE>");
                     xml.AppendLine($"            <GUID>{guid}</GUID>");
                     xml.AppendLine($"            <VOUCHERNUMBER>{voucherNumber}</VOUCHERNUMBER>");
                     xml.AppendLine($"            <PARTYLEDGERNAME>{partyLedger}</PARTYLEDGERNAME>");
@@ -2586,11 +2587,70 @@ dtpfdate.Value = financialYearStart;
                 return string.Empty;
             }
 
+
+            public static bool IsTallyConnected(out string errorMessage)
+            {
+                errorMessage = string.Empty;
+
+                try
+                {
+                    string tallyUrl = Properties.Settings.Default.tallyurl;
+
+                    if (string.IsNullOrWhiteSpace(tallyUrl))
+                    {
+                        errorMessage = "Tally URL is not configured.";
+                        return false;
+                    }
+
+                    Uri uri;
+
+                    if (!Uri.TryCreate(tallyUrl, UriKind.Absolute, out uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                    {
+                        errorMessage = "Invalid Tally URL configuration.";
+                        return false;
+                    }
+
+                    HttpWebRequest request = (HttpWebRequest)WebRequest.Create(uri);
+
+                    request.Method = "GET";
+                    request.Timeout = 3000;
+                    request.ReadWriteTimeout = 3000;
+                    request.AllowAutoRedirect = false;
+
+                    try
+                    {
+                        using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
+                        {
+                            return true;
+                        }
+                    }
+                    catch (WebException ex)
+                    {
+                        if (ex.Response != null)
+                        {
+                            ex.Response.Close();
+                            return true;
+                        }
+
+                        errorMessage = ex.Message;
+                        return false;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    errorMessage = ex.Message;
+                    return false;
+                }
+            }
+
+
             public static bool SendToTally(string xmlPayload, int smid)
             {
                 try
                 {
-                    HttpWebRequest request = (HttpWebRequest)WebRequest.Create("http://localhost:9000");
+                    string tallyUrl = Properties.Settings.Default.tallyurl;
+
+                    HttpWebRequest request = (HttpWebRequest)WebRequest.Create(tallyUrl);
                     byte[] bytes = Encoding.UTF8.GetBytes(xmlPayload);
 
                     request.Method = "POST";
@@ -2629,15 +2689,13 @@ dtpfdate.Value = financialYearStart;
                             }
                         }
 
-                        MessageBox.Show("Tally Response:\n" + result,
-                            "Tally Reply", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("Tally Response:\n" + result,"Tally Reply", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return result.Contains("<LINEERROR>") == false;
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error sending to Tally: " + ex.Message,
-                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Error sending to Tally: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return false;
                 }
             }
@@ -3729,7 +3787,7 @@ dtpfdate.Value = financialYearStart;
             this.tablemain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tablemain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 100F));
             this.tablemain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 60F));
-            this.tablemain.Size = new System.Drawing.Size(1658, 749);
+            this.tablemain.Size = new System.Drawing.Size(1284, 701);
             this.tablemain.TabIndex = 0;
             // 
             // tableentry
@@ -3768,7 +3826,7 @@ dtpfdate.Value = financialYearStart;
             this.tableentry.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
             this.tableentry.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
             this.tableentry.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
-            this.tableentry.Size = new System.Drawing.Size(1644, 136);
+            this.tableentry.Size = new System.Drawing.Size(1270, 136);
             this.tableentry.TabIndex = 4;
             // 
             // lblopno
@@ -3777,10 +3835,10 @@ dtpfdate.Value = financialYearStart;
             this.lblopno.AutoSize = true;
             this.lblopno.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblopno.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblopno.Location = new System.Drawing.Point(5, 8);
+            this.lblopno.Location = new System.Drawing.Point(5, 11);
             this.lblopno.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblopno.Name = "lblopno";
-            this.lblopno.Size = new System.Drawing.Size(91, 29);
+            this.lblopno.Size = new System.Drawing.Size(74, 23);
             this.lblopno.TabIndex = 1;
             this.lblopno.Text = "Bill No";
             // 
@@ -3797,7 +3855,7 @@ dtpfdate.Value = financialYearStart;
             this.txtopno.Name = "txtopno";
             this.txtopno.ReadOnly = true;
             this.txtopno.RightAlign = true;
-            this.txtopno.Size = new System.Drawing.Size(193, 36);
+            this.txtopno.Size = new System.Drawing.Size(193, 30);
             this.txtopno.TabIndex = 0;
             this.txtopno.TabStop = false;
             this.txtopno.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -3815,10 +3873,10 @@ dtpfdate.Value = financialYearStart;
             this.tableentry.SetColumnSpan(this.lblAddress, 2);
             this.lblAddress.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.lblAddress.ForeColor = System.Drawing.Color.Red;
-            this.lblAddress.Location = new System.Drawing.Point(5, 98);
+            this.lblAddress.Location = new System.Drawing.Point(5, 101);
             this.lblAddress.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblAddress.Name = "lblAddress";
-            this.lblAddress.Size = new System.Drawing.Size(21, 29);
+            this.lblAddress.Size = new System.Drawing.Size(16, 23);
             this.lblAddress.TabIndex = 10;
             this.lblAddress.Text = ".";
             this.lblAddress.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -3830,10 +3888,10 @@ dtpfdate.Value = financialYearStart;
             this.tableentry.SetColumnSpan(this.lblRateType, 2);
             this.lblRateType.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.lblRateType.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(192)))), ((int)(((byte)(0)))));
-            this.lblRateType.Location = new System.Drawing.Point(358, 98);
+            this.lblRateType.Location = new System.Drawing.Point(358, 101);
             this.lblRateType.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblRateType.Name = "lblRateType";
-            this.lblRateType.Size = new System.Drawing.Size(21, 29);
+            this.lblRateType.Size = new System.Drawing.Size(16, 23);
             this.lblRateType.TabIndex = 10;
             this.lblRateType.Text = ".";
             this.lblRateType.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -3851,7 +3909,7 @@ dtpfdate.Value = financialYearStart;
             this.cboCity.Location = new System.Drawing.Point(833, 97);
             this.cboCity.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cboCity.Name = "cboCity";
-            this.cboCity.Size = new System.Drawing.Size(236, 37);
+            this.cboCity.Size = new System.Drawing.Size(236, 31);
             this.cboCity.TabIndex = 2;
             this.cboCity.ValueMember = "led_id";
             this.cboCity.Visible = false;
@@ -3867,10 +3925,10 @@ dtpfdate.Value = financialYearStart;
             this.lblfrom.AutoSize = true;
             this.lblfrom.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblfrom.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblfrom.Location = new System.Drawing.Point(358, 8);
+            this.lblfrom.Location = new System.Drawing.Point(358, 11);
             this.lblfrom.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblfrom.Name = "lblfrom";
-            this.lblfrom.Size = new System.Drawing.Size(128, 29);
+            this.lblfrom.Size = new System.Drawing.Size(102, 23);
             this.lblfrom.TabIndex = 10;
             this.lblfrom.Text = "Customer";
             // 
@@ -3880,10 +3938,10 @@ dtpfdate.Value = financialYearStart;
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.label2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.label2.Location = new System.Drawing.Point(683, 98);
+            this.label2.Location = new System.Drawing.Point(683, 101);
             this.label2.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(60, 29);
+            this.label2.Size = new System.Drawing.Size(48, 23);
             this.label2.TabIndex = 10;
             this.label2.Text = "City";
             this.label2.Visible = false;
@@ -3894,10 +3952,10 @@ dtpfdate.Value = financialYearStart;
             this.lbldate.AutoSize = true;
             this.lbldate.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbldate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lbldate.Location = new System.Drawing.Point(5, 53);
+            this.lbldate.Location = new System.Drawing.Point(5, 56);
             this.lbldate.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lbldate.Name = "lbldate";
-            this.lbldate.Size = new System.Drawing.Size(113, 29);
+            this.lbldate.Size = new System.Drawing.Size(91, 23);
             this.lbldate.TabIndex = 2;
             this.lbldate.Text = "Bill Date";
             // 
@@ -3910,7 +3968,7 @@ dtpfdate.Value = financialYearStart;
             this.dtpsaldate.Location = new System.Drawing.Point(155, 52);
             this.dtpsaldate.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.dtpsaldate.Name = "dtpsaldate";
-            this.dtpsaldate.Size = new System.Drawing.Size(190, 36);
+            this.dtpsaldate.Size = new System.Drawing.Size(190, 30);
             this.dtpsaldate.TabIndex = 1;
             this.dtpsaldate.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dtpsaldate_KeyDown);
             // 
@@ -3926,7 +3984,7 @@ dtpfdate.Value = financialYearStart;
             this.cboissueto.Location = new System.Drawing.Point(508, 7);
             this.cboissueto.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cboissueto.Name = "cboissueto";
-            this.cboissueto.Size = new System.Drawing.Size(160, 37);
+            this.cboissueto.Size = new System.Drawing.Size(160, 31);
             this.cboissueto.TabIndex = 3;
             this.cboissueto.ValueMember = "led_id";
             this.cboissueto.SelectedValueChanged += new System.EventHandler(this.cbopurfrom_SelectedValueChanged);
@@ -3942,10 +4000,10 @@ dtpfdate.Value = financialYearStart;
             this.lblCom.AutoSize = true;
             this.lblCom.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblCom.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblCom.Location = new System.Drawing.Point(683, 8);
+            this.lblCom.Location = new System.Drawing.Point(683, 11);
             this.lblCom.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblCom.Name = "lblCom";
-            this.lblCom.Size = new System.Drawing.Size(125, 29);
+            this.lblCom.Size = new System.Drawing.Size(99, 23);
             this.lblCom.TabIndex = 12;
             this.lblCom.Text = "Company";
             this.lblCom.Click += new System.EventHandler(this.lblCom_Click);
@@ -3969,10 +4027,10 @@ dtpfdate.Value = financialYearStart;
             this.lblType.AutoSize = true;
             this.lblType.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.lblType.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblType.Location = new System.Drawing.Point(1103, 8);
+            this.lblType.Location = new System.Drawing.Point(1103, 11);
             this.lblType.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblType.Name = "lblType";
-            this.lblType.Size = new System.Drawing.Size(83, 29);
+            this.lblType.Size = new System.Drawing.Size(66, 23);
             this.lblType.TabIndex = 14;
             this.lblType.Text = "Agent";
             this.lblType.Click += new System.EventHandler(this.label1_Click);
@@ -3989,7 +4047,7 @@ dtpfdate.Value = financialYearStart;
             this.cboCom.Location = new System.Drawing.Point(833, 7);
             this.cboCom.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cboCom.Name = "cboCom";
-            this.cboCom.Size = new System.Drawing.Size(220, 37);
+            this.cboCom.Size = new System.Drawing.Size(220, 31);
             this.cboCom.TabIndex = 13;
             this.cboCom.ValueMember = "com_id";
             this.cboCom.SelectedValueChanged += new System.EventHandler(this.cboCom_SelectedValueChanged);
@@ -4008,9 +4066,9 @@ dtpfdate.Value = financialYearStart;
             this.cboAgent.DisplayMember = "led_name";
             this.cboAgent.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.cboAgent.FormattingEnabled = true;
-            this.cboAgent.Location = new System.Drawing.Point(1251, 4);
+            this.cboAgent.Location = new System.Drawing.Point(1251, 7);
             this.cboAgent.Name = "cboAgent";
-            this.cboAgent.Size = new System.Drawing.Size(160, 37);
+            this.cboAgent.Size = new System.Drawing.Size(160, 31);
             this.cboAgent.TabIndex = 15;
             this.cboAgent.ValueMember = "led_id";
             this.cboAgent.KeyDown += new System.Windows.Forms.KeyEventHandler(this.cboAgent_KeyDown);
@@ -4025,10 +4083,10 @@ dtpfdate.Value = financialYearStart;
             this.lbltitle.AutoSize = true;
             this.lbltitle.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbltitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lbltitle.Location = new System.Drawing.Point(785, 4);
+            this.lbltitle.Location = new System.Drawing.Point(607, 7);
             this.lbltitle.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lbltitle.Name = "lbltitle";
-            this.lbltitle.Size = new System.Drawing.Size(88, 29);
+            this.lbltitle.Size = new System.Drawing.Size(70, 23);
             this.lbltitle.TabIndex = 3;
             this.lbltitle.Text = "SALES";
             // 
@@ -4046,13 +4104,13 @@ dtpfdate.Value = financialYearStart;
             this.tablecmd.Controls.Add(this.cmdclose, 4, 0);
             this.tablecmd.Controls.Add(this.cmdview, 3, 0);
             this.tablecmd.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tablecmd.Location = new System.Drawing.Point(7, 694);
+            this.tablecmd.Location = new System.Drawing.Point(7, 646);
             this.tablecmd.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.tablecmd.Name = "tablecmd";
             this.tablecmd.RowCount = 1;
             this.tablecmd.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tablecmd.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 46F));
-            this.tablecmd.Size = new System.Drawing.Size(1644, 46);
+            this.tablecmd.Size = new System.Drawing.Size(1270, 46);
             this.tablecmd.TabIndex = 3;
             // 
             // lblGSTIN
@@ -4061,10 +4119,10 @@ dtpfdate.Value = financialYearStart;
             this.lblGSTIN.AutoSize = true;
             this.lblGSTIN.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.lblGSTIN.ForeColor = System.Drawing.Color.Red;
-            this.lblGSTIN.Location = new System.Drawing.Point(5, 8);
+            this.lblGSTIN.Location = new System.Drawing.Point(5, 11);
             this.lblGSTIN.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblGSTIN.Name = "lblGSTIN";
-            this.lblGSTIN.Size = new System.Drawing.Size(21, 29);
+            this.lblGSTIN.Size = new System.Drawing.Size(16, 23);
             this.lblGSTIN.TabIndex = 11;
             this.lblGSTIN.Text = ".";
             // 
@@ -4073,7 +4131,7 @@ dtpfdate.Value = financialYearStart;
             this.cmdsave.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.cmdsave.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.cmdsave.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(66)))), ((int)(((byte)(122)))));
-            this.cmdsave.Location = new System.Drawing.Point(1129, 7);
+            this.cmdsave.Location = new System.Drawing.Point(755, 7);
             this.cmdsave.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cmdsave.Name = "cmdsave";
             this.cmdsave.Size = new System.Drawing.Size(120, 32);
@@ -4087,7 +4145,7 @@ dtpfdate.Value = financialYearStart;
             this.cmdrefresh.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.cmdrefresh.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.cmdrefresh.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(66)))), ((int)(((byte)(122)))));
-            this.cmdrefresh.Location = new System.Drawing.Point(1259, 7);
+            this.cmdrefresh.Location = new System.Drawing.Point(885, 7);
             this.cmdrefresh.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cmdrefresh.Name = "cmdrefresh";
             this.cmdrefresh.Size = new System.Drawing.Size(120, 32);
@@ -4101,7 +4159,7 @@ dtpfdate.Value = financialYearStart;
             this.cmdclose.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.cmdclose.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.cmdclose.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(66)))), ((int)(((byte)(122)))));
-            this.cmdclose.Location = new System.Drawing.Point(1519, 7);
+            this.cmdclose.Location = new System.Drawing.Point(1145, 7);
             this.cmdclose.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cmdclose.Name = "cmdclose";
             this.cmdclose.Size = new System.Drawing.Size(120, 32);
@@ -4115,7 +4173,7 @@ dtpfdate.Value = financialYearStart;
             this.cmdview.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.cmdview.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.cmdview.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(66)))), ((int)(((byte)(122)))));
-            this.cmdview.Location = new System.Drawing.Point(1389, 7);
+            this.cmdview.Location = new System.Drawing.Point(1015, 7);
             this.cmdview.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.cmdview.Name = "cmdview";
             this.cmdview.Size = new System.Drawing.Size(120, 32);
@@ -4161,13 +4219,13 @@ dtpfdate.Value = financialYearStart;
             this.tablesum.Controls.Add(this.label4, 9, 1);
             this.tablesum.Controls.Add(this.txtProfit, 10, 1);
             this.tablesum.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tablesum.Location = new System.Drawing.Point(7, 592);
+            this.tablesum.Location = new System.Drawing.Point(7, 544);
             this.tablesum.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.tablesum.Name = "tablesum";
             this.tablesum.RowCount = 2;
             this.tablesum.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tablesum.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tablesum.Size = new System.Drawing.Size(1644, 86);
+            this.tablesum.Size = new System.Drawing.Size(1270, 86);
             this.tablesum.TabIndex = 2;
             // 
             // lbltotqty
@@ -4176,10 +4234,10 @@ dtpfdate.Value = financialYearStart;
             this.lbltotqty.AutoSize = true;
             this.lbltotqty.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbltotqty.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lbltotqty.Location = new System.Drawing.Point(5, 7);
+            this.lbltotqty.Location = new System.Drawing.Point(5, 10);
             this.lbltotqty.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lbltotqty.Name = "lbltotqty";
-            this.lbltotqty.Size = new System.Drawing.Size(74, 29);
+            this.lbltotqty.Size = new System.Drawing.Size(59, 23);
             this.lbltotqty.TabIndex = 2;
             this.lbltotqty.Text = "Total";
             // 
@@ -4196,7 +4254,7 @@ dtpfdate.Value = financialYearStart;
             this.txttotqty.Name = "txttotqty";
             this.txttotqty.ReadOnly = true;
             this.txttotqty.RightAlign = true;
-            this.txttotqty.Size = new System.Drawing.Size(100, 36);
+            this.txttotqty.Size = new System.Drawing.Size(100, 30);
             this.txttotqty.TabIndex = 5;
             this.txttotqty.TabStop = false;
             this.txttotqty.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4212,10 +4270,10 @@ dtpfdate.Value = financialYearStart;
             this.lblPacking.AutoSize = true;
             this.lblPacking.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPacking.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblPacking.Location = new System.Drawing.Point(270, 0);
+            this.lblPacking.Location = new System.Drawing.Point(270, 10);
             this.lblPacking.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblPacking.Name = "lblPacking";
-            this.lblPacking.Size = new System.Drawing.Size(125, 43);
+            this.lblPacking.Size = new System.Drawing.Size(123, 23);
             this.lblPacking.TabIndex = 10;
             this.lblPacking.Text = "Discount %";
             // 
@@ -4232,7 +4290,7 @@ dtpfdate.Value = financialYearStart;
             this.txtDisPer.Name = "txtDisPer";
             this.txtDisPer.ReadOnly = true;
             this.txtDisPer.RightAlign = true;
-            this.txtDisPer.Size = new System.Drawing.Size(100, 36);
+            this.txtDisPer.Size = new System.Drawing.Size(100, 30);
             this.txtDisPer.TabIndex = 1;
             this.txtDisPer.TabStop = false;
             this.txtDisPer.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4250,10 +4308,10 @@ dtpfdate.Value = financialYearStart;
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.label3.Location = new System.Drawing.Point(5, 43);
+            this.label3.Location = new System.Drawing.Point(5, 53);
             this.label3.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(70, 43);
+            this.label3.Size = new System.Drawing.Size(74, 23);
             this.label3.TabIndex = 10;
             this.label3.Text = "Others";
             // 
@@ -4263,10 +4321,10 @@ dtpfdate.Value = financialYearStart;
             this.lblTaxAmt.AutoSize = true;
             this.lblTaxAmt.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTaxAmt.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblTaxAmt.Location = new System.Drawing.Point(600, 43);
+            this.lblTaxAmt.Location = new System.Drawing.Point(600, 53);
             this.lblTaxAmt.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblTaxAmt.Name = "lblTaxAmt";
-            this.lblTaxAmt.Size = new System.Drawing.Size(64, 43);
+            this.lblTaxAmt.Size = new System.Drawing.Size(89, 23);
             this.lblTaxAmt.TabIndex = 10;
             this.lblTaxAmt.Text = "Tax Amt";
             // 
@@ -4283,7 +4341,7 @@ dtpfdate.Value = financialYearStart;
             this.txtTaxAmt.Name = "txtTaxAmt";
             this.txtTaxAmt.ReadOnly = true;
             this.txtTaxAmt.RightAlign = true;
-            this.txtTaxAmt.Size = new System.Drawing.Size(140, 36);
+            this.txtTaxAmt.Size = new System.Drawing.Size(140, 30);
             this.txtTaxAmt.TabIndex = 2;
             this.txtTaxAmt.TabStop = false;
             this.txtTaxAmt.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4322,7 +4380,7 @@ dtpfdate.Value = financialYearStart;
             this.txttotamt.Name = "txttotamt";
             this.txttotamt.ReadOnly = true;
             this.txttotamt.RightAlign = true;
-            this.txttotamt.Size = new System.Drawing.Size(18, 36);
+            this.txttotamt.Size = new System.Drawing.Size(18, 30);
             this.txttotamt.TabIndex = 6;
             this.txttotamt.TabStop = false;
             this.txttotamt.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4345,7 +4403,7 @@ dtpfdate.Value = financialYearStart;
             this.txtnetamt.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.txtnetamt.Name = "txtnetamt";
             this.txtnetamt.RightAlign = true;
-            this.txtnetamt.Size = new System.Drawing.Size(106, 36);
+            this.txtnetamt.Size = new System.Drawing.Size(106, 30);
             this.txtnetamt.TabIndex = 6;
             this.txtnetamt.TabStop = false;
             this.txtnetamt.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4368,7 +4426,7 @@ dtpfdate.Value = financialYearStart;
             this.txtDiscount.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.txtDiscount.Name = "txtDiscount";
             this.txtDiscount.RightAlign = true;
-            this.txtDiscount.Size = new System.Drawing.Size(100, 36);
+            this.txtDiscount.Size = new System.Drawing.Size(100, 30);
             this.txtDiscount.TabIndex = 2;
             this.txtDiscount.TabStop = false;
             this.txtDiscount.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4386,10 +4444,10 @@ dtpfdate.Value = financialYearStart;
             this.label7.AutoSize = true;
             this.label7.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.label7.Location = new System.Drawing.Point(270, 43);
+            this.label7.Location = new System.Drawing.Point(270, 53);
             this.label7.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(125, 43);
+            this.label7.Size = new System.Drawing.Size(139, 23);
             this.label7.TabIndex = 10;
             this.label7.Text = "Discount Amt";
             // 
@@ -4405,7 +4463,7 @@ dtpfdate.Value = financialYearStart;
             this.txtothercharges.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.txtothercharges.Name = "txtothercharges";
             this.txtothercharges.RightAlign = true;
-            this.txtothercharges.Size = new System.Drawing.Size(100, 36);
+            this.txtothercharges.Size = new System.Drawing.Size(100, 30);
             this.txtothercharges.TabIndex = 2;
             this.txtothercharges.TabStop = false;
             this.txtothercharges.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4423,10 +4481,10 @@ dtpfdate.Value = financialYearStart;
             this.txtRoundOff.AutoSize = true;
             this.txtRoundOff.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.txtRoundOff.ForeColor = System.Drawing.Color.Red;
-            this.txtRoundOff.Location = new System.Drawing.Point(1205, 50);
+            this.txtRoundOff.Location = new System.Drawing.Point(1205, 53);
             this.txtRoundOff.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.txtRoundOff.Name = "txtRoundOff";
-            this.txtRoundOff.Size = new System.Drawing.Size(21, 29);
+            this.txtRoundOff.Size = new System.Drawing.Size(16, 23);
             this.txtRoundOff.TabIndex = 12;
             this.txtRoundOff.Text = ".";
             this.txtRoundOff.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -4441,7 +4499,7 @@ dtpfdate.Value = financialYearStart;
             this.lblTaxPer.Location = new System.Drawing.Point(850, 0);
             this.lblTaxPer.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblTaxPer.Name = "lblTaxPer";
-            this.lblTaxPer.Size = new System.Drawing.Size(57, 43);
+            this.lblTaxPer.Size = new System.Drawing.Size(50, 43);
             this.lblTaxPer.TabIndex = 10;
             this.lblTaxPer.Text = "Tax %";
             this.lblTaxPer.Visible = false;
@@ -4458,7 +4516,7 @@ dtpfdate.Value = financialYearStart;
             this.txtTaxPer.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.txtTaxPer.Name = "txtTaxPer";
             this.txtTaxPer.RightAlign = true;
-            this.txtTaxPer.Size = new System.Drawing.Size(60, 36);
+            this.txtTaxPer.Size = new System.Drawing.Size(60, 30);
             this.txtTaxPer.TabIndex = 1;
             this.txtTaxPer.TabStop = false;
             this.txtTaxPer.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4476,10 +4534,10 @@ dtpfdate.Value = financialYearStart;
             this.lblFrieght.AutoSize = true;
             this.lblFrieght.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblFrieght.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblFrieght.Location = new System.Drawing.Point(600, 0);
+            this.lblFrieght.Location = new System.Drawing.Point(600, 10);
             this.lblFrieght.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblFrieght.Name = "lblFrieght";
-            this.lblFrieght.Size = new System.Drawing.Size(88, 43);
+            this.lblFrieght.Size = new System.Drawing.Size(78, 23);
             this.lblFrieght.TabIndex = 13;
             this.lblFrieght.Text = "Frieght";
             // 
@@ -4496,7 +4554,7 @@ dtpfdate.Value = financialYearStart;
             this.txtFrieght.Name = "txtFrieght";
             this.txtFrieght.ReadOnly = true;
             this.txtFrieght.RightAlign = true;
-            this.txtFrieght.Size = new System.Drawing.Size(140, 36);
+            this.txtFrieght.Size = new System.Drawing.Size(140, 30);
             this.txtFrieght.TabIndex = 14;
             this.txtFrieght.TabStop = false;
             this.txtFrieght.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4512,10 +4570,10 @@ dtpfdate.Value = financialYearStart;
             this.lblnetamt.AutoSize = true;
             this.lblnetamt.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
             this.lblnetamt.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblnetamt.Location = new System.Drawing.Point(920, 0);
+            this.lblnetamt.Location = new System.Drawing.Point(920, 10);
             this.lblnetamt.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblnetamt.Name = "lblnetamt";
-            this.lblnetamt.Size = new System.Drawing.Size(107, 43);
+            this.lblnetamt.Size = new System.Drawing.Size(125, 23);
             this.lblnetamt.TabIndex = 8;
             this.lblnetamt.Text = "Net Amount";
             // 
@@ -4532,7 +4590,7 @@ dtpfdate.Value = financialYearStart;
             this.txtFinalnetamount.Name = "txtFinalnetamount";
             this.txtFinalnetamount.ReadOnly = true;
             this.txtFinalnetamount.RightAlign = true;
-            this.txtFinalnetamount.Size = new System.Drawing.Size(140, 36);
+            this.txtFinalnetamount.Size = new System.Drawing.Size(140, 30);
             this.txtFinalnetamount.TabIndex = 6;
             this.txtFinalnetamount.TabStop = false;
             this.txtFinalnetamount.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4548,10 +4606,10 @@ dtpfdate.Value = financialYearStart;
             this.label4.AutoSize = true;
             this.label4.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.label4.Location = new System.Drawing.Point(920, 50);
+            this.label4.Location = new System.Drawing.Point(920, 53);
             this.label4.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(80, 29);
+            this.label4.Size = new System.Drawing.Size(63, 23);
             this.label4.TabIndex = 10;
             this.label4.Text = "Profit";
             this.label4.Visible = false;
@@ -4569,7 +4627,7 @@ dtpfdate.Value = financialYearStart;
             this.txtProfit.Name = "txtProfit";
             this.txtProfit.ReadOnly = true;
             this.txtProfit.RightAlign = true;
-            this.txtProfit.Size = new System.Drawing.Size(140, 36);
+            this.txtProfit.Size = new System.Drawing.Size(140, 30);
             this.txtProfit.TabIndex = 6;
             this.txtProfit.TabStop = false;
             this.txtProfit.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
@@ -4587,7 +4645,7 @@ dtpfdate.Value = financialYearStart;
             this.pnlentry.Location = new System.Drawing.Point(7, 196);
             this.pnlentry.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.pnlentry.Name = "pnlentry";
-            this.pnlentry.Size = new System.Drawing.Size(1644, 380);
+            this.pnlentry.Size = new System.Drawing.Size(1270, 332);
             this.pnlentry.TabIndex = 1;
             // 
             // dgvSales
@@ -4639,7 +4697,7 @@ dtpfdate.Value = financialYearStart;
             this.dgvSales.RowsDefaultCellStyle = dataGridViewCellStyle10;
             this.dgvSales.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
             this.dgvSales.ShowCellToolTips = false;
-            this.dgvSales.Size = new System.Drawing.Size(1644, 380);
+            this.dgvSales.Size = new System.Drawing.Size(1270, 332);
             this.dgvSales.TabIndex = 0;
             this.dgvSales.CellEndEdit += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvSales_CellEndEdit);
             this.dgvSales.EditingControlShowing += new System.Windows.Forms.DataGridViewEditingControlShowingEventHandler(this.dgvSales_EditingControlShowing);
@@ -4883,7 +4941,7 @@ dtpfdate.Value = financialYearStart;
             this.pnlview.Location = new System.Drawing.Point(0, 0);
             this.pnlview.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
             this.pnlview.Name = "pnlview";
-            this.pnlview.Size = new System.Drawing.Size(1658, 749);
+            this.pnlview.Size = new System.Drawing.Size(1284, 701);
             this.pnlview.TabIndex = 12;
             // 
             // tableview
@@ -4903,7 +4961,7 @@ dtpfdate.Value = financialYearStart;
             this.tableview.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 110F));
             this.tableview.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableview.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
-            this.tableview.Size = new System.Drawing.Size(1658, 749);
+            this.tableview.Size = new System.Drawing.Size(1284, 701);
             this.tableview.TabIndex = 0;
             // 
             // lblsubtitle
@@ -4912,10 +4970,10 @@ dtpfdate.Value = financialYearStart;
             this.lblsubtitle.AutoSize = true;
             this.lblsubtitle.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblsubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblsubtitle.Location = new System.Drawing.Point(744, 3);
+            this.lblsubtitle.Location = new System.Drawing.Point(576, 7);
             this.lblsubtitle.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             this.lblsubtitle.Name = "lblsubtitle";
-            this.lblsubtitle.Size = new System.Drawing.Size(169, 33);
+            this.lblsubtitle.Size = new System.Drawing.Size(131, 25);
             this.lblsubtitle.TabIndex = 4;
             this.lblsubtitle.Text = "SALES LIST";
             // 
@@ -4973,7 +5031,7 @@ dtpfdate.Value = financialYearStart;
             this.dglist.RowHeadersWidth = 51;
             this.dglist.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
             this.dglist.ShowCellToolTips = false;
-            this.dglist.Size = new System.Drawing.Size(1644, 569);
+            this.dglist.Size = new System.Drawing.Size(1270, 521);
             this.dglist.TabIndex = 1;
             this.dglist.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dglist_CellContentClick);
             this.dglist.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dglist_CellDoubleClick);
@@ -5273,7 +5331,7 @@ dtpfdate.Value = financialYearStart;
             this.tableLayoutPanel1.RowCount = 2;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(1648, 104);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(1274, 104);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // dtptdate
@@ -5282,10 +5340,10 @@ dtpfdate.Value = financialYearStart;
             this.dtptdate.CustomFormat = "dd-MM-yyyy";
             this.dtptdate.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.dtptdate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtptdate.Location = new System.Drawing.Point(290, 6);
+            this.dtptdate.Location = new System.Drawing.Point(290, 9);
             this.dtptdate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.dtptdate.Name = "dtptdate";
-            this.dtptdate.Size = new System.Drawing.Size(159, 39);
+            this.dtptdate.Size = new System.Drawing.Size(159, 33);
             this.dtptdate.TabIndex = 1;
             this.dtptdate.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dtptdate_KeyDown);
             // 
@@ -5299,10 +5357,10 @@ dtpfdate.Value = financialYearStart;
             this.cboCustomerView.DisplayMember = "led_name";
             this.cboCustomerView.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboCustomerView.FormattingEnabled = true;
-            this.cboCustomerView.Location = new System.Drawing.Point(597, 6);
+            this.cboCustomerView.Location = new System.Drawing.Point(597, 9);
             this.cboCustomerView.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cboCustomerView.Name = "cboCustomerView";
-            this.cboCustomerView.Size = new System.Drawing.Size(221, 39);
+            this.cboCustomerView.Size = new System.Drawing.Size(221, 33);
             this.cboCustomerView.TabIndex = 5;
             this.cboCustomerView.ValueMember = "led_id";
             this.cboCustomerView.KeyDown += new System.Windows.Forms.KeyEventHandler(this.cboCustomerView_KeyDown);
@@ -5317,10 +5375,10 @@ dtpfdate.Value = financialYearStart;
             this.lblfdate.AutoSize = true;
             this.lblfdate.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblfdate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblfdate.Location = new System.Drawing.Point(4, 9);
+            this.lblfdate.Location = new System.Drawing.Point(4, 13);
             this.lblfdate.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblfdate.Name = "lblfdate";
-            this.lblfdate.Size = new System.Drawing.Size(78, 33);
+            this.lblfdate.Size = new System.Drawing.Size(62, 25);
             this.lblfdate.TabIndex = 0;
             this.lblfdate.Text = "Date";
             // 
@@ -5331,10 +5389,10 @@ dtpfdate.Value = financialYearStart;
             this.dtpfdate.CustomFormat = "dd-MM-yyyy";
             this.dtpfdate.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.dtpfdate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpfdate.Location = new System.Drawing.Point(94, 6);
+            this.dtpfdate.Location = new System.Drawing.Point(94, 9);
             this.dtpfdate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.dtpfdate.Name = "dtpfdate";
-            this.dtpfdate.Size = new System.Drawing.Size(168, 39);
+            this.dtpfdate.Size = new System.Drawing.Size(168, 33);
             this.dtpfdate.TabIndex = 0;
             this.dtpfdate.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dtpfdate_KeyDown);
             // 
@@ -5344,10 +5402,10 @@ dtpfdate.Value = financialYearStart;
             this.lblhyp.AutoSize = true;
             this.lblhyp.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblhyp.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblhyp.Location = new System.Drawing.Point(270, 9);
+            this.lblhyp.Location = new System.Drawing.Point(270, 13);
             this.lblhyp.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblhyp.Name = "lblhyp";
-            this.lblhyp.Size = new System.Drawing.Size(12, 33);
+            this.lblhyp.Size = new System.Drawing.Size(12, 25);
             this.lblhyp.TabIndex = 4;
             this.lblhyp.Text = "-";
             // 
@@ -5388,10 +5446,10 @@ dtpfdate.Value = financialYearStart;
             this.label6.AutoSize = true;
             this.label6.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.label6.Location = new System.Drawing.Point(457, 0);
+            this.label6.Location = new System.Drawing.Point(457, 13);
             this.label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(118, 52);
+            this.label6.Size = new System.Drawing.Size(113, 25);
             this.label6.TabIndex = 4;
             this.label6.Text = "Customer";
             // 
@@ -5401,10 +5459,10 @@ dtpfdate.Value = financialYearStart;
             this.lblCompany.AutoSize = true;
             this.lblCompany.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblCompany.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblCompany.Location = new System.Drawing.Point(826, 9);
+            this.lblCompany.Location = new System.Drawing.Point(826, 13);
             this.lblCompany.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblCompany.Name = "lblCompany";
-            this.lblCompany.Size = new System.Drawing.Size(142, 33);
+            this.lblCompany.Size = new System.Drawing.Size(110, 25);
             this.lblCompany.TabIndex = 30;
             this.lblCompany.Text = "Company";
             // 
@@ -5418,10 +5476,10 @@ dtpfdate.Value = financialYearStart;
             this.cboCompany.DisplayMember = "com_name";
             this.cboCompany.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboCompany.FormattingEnabled = true;
-            this.cboCompany.Location = new System.Drawing.Point(979, 6);
+            this.cboCompany.Location = new System.Drawing.Point(979, 9);
             this.cboCompany.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cboCompany.Name = "cboCompany";
-            this.cboCompany.Size = new System.Drawing.Size(230, 39);
+            this.cboCompany.Size = new System.Drawing.Size(230, 33);
             this.cboCompany.TabIndex = 3;
             this.cboCompany.ValueMember = "com_id";
             // 
@@ -5435,19 +5493,19 @@ dtpfdate.Value = financialYearStart;
             this.lblBillNo.AutoSize = true;
             this.lblBillNo.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblBillNo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblBillNo.Location = new System.Drawing.Point(457, 61);
+            this.lblBillNo.Location = new System.Drawing.Point(457, 65);
             this.lblBillNo.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.lblBillNo.Name = "lblBillNo";
-            this.lblBillNo.Size = new System.Drawing.Size(96, 33);
+            this.lblBillNo.Size = new System.Drawing.Size(73, 25);
             this.lblBillNo.TabIndex = 31;
             this.lblBillNo.Text = "BillNo";
             // 
             // txtSearchBillNo
             // 
             this.txtSearchBillNo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.txtSearchBillNo.Location = new System.Drawing.Point(596, 58);
+            this.txtSearchBillNo.Location = new System.Drawing.Point(596, 61);
             this.txtSearchBillNo.Name = "txtSearchBillNo";
-            this.txtSearchBillNo.Size = new System.Drawing.Size(94, 39);
+            this.txtSearchBillNo.Size = new System.Drawing.Size(94, 33);
             this.txtSearchBillNo.TabIndex = 7;
             this.txtSearchBillNo.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtSearchBillNo_KeyDown_1);
             // 
@@ -5457,10 +5515,10 @@ dtpfdate.Value = financialYearStart;
             this.lblImportDate.AutoSize = true;
             this.lblImportDate.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblImportDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
-            this.lblImportDate.Location = new System.Drawing.Point(1275, 0);
+            this.lblImportDate.Location = new System.Drawing.Point(1275, 13);
             this.lblImportDate.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblImportDate.Name = "lblImportDate";
-            this.lblImportDate.Size = new System.Drawing.Size(119, 52);
+            this.lblImportDate.Size = new System.Drawing.Size(142, 25);
             this.lblImportDate.TabIndex = 30;
             this.lblImportDate.Text = "Import Date";
             // 
@@ -5470,10 +5528,10 @@ dtpfdate.Value = financialYearStart;
             this.importDate.CustomFormat = "dd-MM-yyyy";
             this.importDate.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.importDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.importDate.Location = new System.Drawing.Point(1447, 6);
+            this.importDate.Location = new System.Drawing.Point(1447, 9);
             this.importDate.Margin = new System.Windows.Forms.Padding(0);
             this.importDate.Name = "importDate";
-            this.importDate.Size = new System.Drawing.Size(159, 39);
+            this.importDate.Size = new System.Drawing.Size(159, 33);
             this.importDate.TabIndex = 1;
             this.importDate.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dtptdate_KeyDown);
             // 
@@ -5484,7 +5542,7 @@ dtpfdate.Value = financialYearStart;
             this.importButton.ForeColor = System.Drawing.Color.White;
             this.importButton.Location = new System.Drawing.Point(1626, 3);
             this.importButton.Name = "importButton";
-            this.importButton.Size = new System.Drawing.Size(19, 40);
+            this.importButton.Size = new System.Drawing.Size(1, 40);
             this.importButton.TabIndex = 16;
             this.importButton.Text = "Tally Import";
             this.importButton.UseVisualStyleBackColor = false;
@@ -5502,7 +5560,7 @@ dtpfdate.Value = financialYearStart;
             this.cboCityView.Location = new System.Drawing.Point(520, 5);
             this.cboCityView.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cboCityView.Name = "cboCityView";
-            this.cboCityView.Size = new System.Drawing.Size(230, 39);
+            this.cboCityView.Size = new System.Drawing.Size(230, 33);
             this.cboCityView.TabIndex = 3;
             this.cboCityView.ValueMember = "led_id";
             this.cboCityView.Visible = false;
@@ -5550,10 +5608,10 @@ dtpfdate.Value = financialYearStart;
             // 
             // frmSales
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(16F, 31F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(13F, 25F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(219)))), ((int)(((byte)(254)))));
-            this.ClientSize = new System.Drawing.Size(1658, 749);
+            this.ClientSize = new System.Drawing.Size(1284, 701);
             this.Controls.Add(this.tablemain);
             this.Controls.Add(this.pnlview);
             this.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
