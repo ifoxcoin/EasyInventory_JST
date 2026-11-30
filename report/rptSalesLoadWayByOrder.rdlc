@@ -60,9 +60,25 @@
           <DataField>cat_name</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
+        <Field Name="com_id">
+          <DataField>com_id</DataField>
+          <rd:TypeName>System.Nullable`1[[System.Int64, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]</rd:TypeName>
+        </Field>
+        <Field Name="IsSeparateBill">
+          <DataField>IsSeparateBill</DataField>
+          <rd:TypeName>System.Boolean</rd:TypeName>
+        </Field>
         <Field Name="item_fullname">
           <DataField>item_fullname</DataField>
           <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="item_id">
+          <DataField>item_id</DataField>
+          <rd:TypeName>System.Nullable`1[[System.Int64, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]</rd:TypeName>
+        </Field>
+        <Field Name="item_istaxable">
+          <DataField>item_istaxable</DataField>
+          <rd:TypeName>System.Boolean</rd:TypeName>
         </Field>
         <Field Name="item_name">
           <DataField>item_name</DataField>
@@ -294,7 +310,11 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=IIF(
+    Fields!led_isfreight.Value = False,
+    "LF: Nil",
+    ""
+)</Value>
                                   <Style>
                                     <FontFamily>tahoma</FontFamily>
                                     <FontSize>12pt</FontSize>
@@ -844,7 +864,7 @@
                   <TablixCells>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="Textbox10">
+                        <Textbox Name="Textbox25">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
                           <Paragraphs>
@@ -861,7 +881,7 @@
                               <Style />
                             </Paragraph>
                           </Paragraphs>
-                          <rd:DefaultName>Textbox10</rd:DefaultName>
+                          <rd:DefaultName>Textbox25</rd:DefaultName>
                           <Style>
                             <Border>
                               <Color>LightGrey</Color>
@@ -877,14 +897,361 @@
                     </TablixCell>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="Textbox12">
+                        <Textbox Name="Textbox31">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
                           <Paragraphs>
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value xml:space="preserve"> </Value>
+                                  <Style>
+                                    <FontFamily>nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value>=IIF(
+    SUM(
+        IIF(
+            Fields!com_id.Value = 2 AND
+            Fields!item_istaxable.Value = False AND
+            Fields!IsSeparateBill.Value = False,
+            CDbl(
+                IIF(
+                    IsNothing(Fields!led_isfreight.Value),
+                    Fields!od_rate.Value,
+                    IIF(
+                        Fields!led_isfreight.Value = True,
+                        Fields!od_rate.Value + 1,
+                        Fields!od_rate.Value
+                    )
+                )
+            ) *
+            CDbl(Fields!od_unitvalue.Value) *
+            CDbl(IIF(
+                Fields!sm_isdraft.Value = 0,
+                Fields!od_qty.Value,
+                Fields!od_soldqty.Value
+            )),
+            0
+        )
+    ) = 0,
+    "",
+    "J - " &amp; FORMAT(
+        SUM(
+            IIF(
+                Fields!com_id.Value = 2 AND
+                Fields!item_istaxable.Value = False AND
+                Fields!IsSeparateBill.Value = False,
+                CDbl(
+                    IIF(
+                        IsNothing(Fields!led_isfreight.Value),
+                        Fields!od_rate.Value,
+                        IIF(
+                            Fields!led_isfreight.Value = True,
+                            Fields!od_rate.Value + 1,
+                            Fields!od_rate.Value
+                        )
+                    )
+                ) *
+                CDbl(Fields!od_unitvalue.Value) *
+                CDbl(IIF(
+                    Fields!sm_isdraft.Value = 0,
+                    Fields!od_qty.Value,
+                    Fields!od_soldqty.Value
+                )),
+                0
+            )
+        ),
+        "N0"
+    )
+)</Value>
+                                  <Style>
+                                    <FontFamily>nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value xml:space="preserve"> </Value>
+                                  <Style>
+                                    <FontFamily>nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value>=IIF(
+    SUM(
+        IIF(
+            Fields!com_id.Value = 2 AND
+            Fields!item_istaxable.Value = True AND
+            Fields!IsSeparateBill.Value = False,
+            CDbl(
+                IIF(
+                    IsNothing(Fields!led_isfreight.Value),
+                    Fields!od_rate.Value,
+                    IIF(
+                        Fields!led_isfreight.Value = True,
+                        Fields!od_rate.Value + 1,
+                        Fields!od_rate.Value
+                    )
+                )
+            ) *
+            CDbl(Fields!od_unitvalue.Value) *
+            CDbl(IIF(
+                Fields!sm_isdraft.Value = 0,
+                Fields!od_qty.Value,
+                Fields!od_soldqty.Value
+            )),
+            0
+        )
+    ) = 0,
+    "",
+    "| JT - " &amp; FORMAT(
+        SUM(
+            IIF(
+                Fields!com_id.Value = 2 AND
+                Fields!item_istaxable.Value = True AND
+                Fields!IsSeparateBill.Value = False,
+                CDbl(
+                    IIF(
+                        IsNothing(Fields!led_isfreight.Value),
+                        Fields!od_rate.Value,
+                        IIF(
+                            Fields!led_isfreight.Value = True,
+                            Fields!od_rate.Value + 1,
+                            Fields!od_rate.Value
+                        )
+                    )
+                ) *
+                CDbl(Fields!od_unitvalue.Value) *
+                CDbl(IIF(
+                    Fields!sm_isdraft.Value = 0,
+                    Fields!od_qty.Value,
+                    Fields!od_soldqty.Value
+                )),
+                0
+            )
+        ),
+        "N0"
+    )
+)</Value>
+                                  <Style>
+                                    <FontFamily>nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value xml:space="preserve"> </Value>
+                                  <Style>
+                                    <FontFamily>nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value>=IIF(
+    SUM(
+        IIF(
+            Fields!com_id.Value = 1 AND
+            Fields!item_istaxable.Value = False AND
+            Fields!IsSeparateBill.Value = False,
+            CDbl(
+                IIF(
+                    IsNothing(Fields!led_isfreight.Value),
+                    Fields!od_rate.Value,
+                    IIF(
+                        Fields!led_isfreight.Value = True,
+                        Fields!od_rate.Value + 1,
+                        Fields!od_rate.Value
+                    )
+                )
+            ) *
+            CDbl(Fields!od_unitvalue.Value) *
+            CDbl(IIF(
+                Fields!sm_isdraft.Value = 0,
+                Fields!od_qty.Value,
+                Fields!od_soldqty.Value
+            )),
+            0
+        )
+    ) = 0,
+    "",
+    "| S - " &amp; FORMAT(
+        SUM(
+            IIF(
+                Fields!com_id.Value = 1 AND
+                Fields!item_istaxable.Value = False AND
+                Fields!IsSeparateBill.Value = False,
+                CDbl(
+                    IIF(
+                        IsNothing(Fields!led_isfreight.Value),
+                        Fields!od_rate.Value,
+                        IIF(
+                            Fields!led_isfreight.Value = True,
+                            Fields!od_rate.Value + 1,
+                            Fields!od_rate.Value
+                        )
+                    )
+                ) *
+                CDbl(Fields!od_unitvalue.Value) *
+                CDbl(IIF(
+                    Fields!sm_isdraft.Value = 0,
+                    Fields!od_qty.Value,
+                    Fields!od_soldqty.Value
+                )),
+                0
+            )
+        ),
+        "N0"
+    )
+)</Value>
+                                  <Style>
+                                    <FontFamily>nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value xml:space="preserve"> </Value>
+                                  <Style>
+                                    <FontFamily>nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value>=IIF(
+    SUM(
+        IIF(
+            Fields!com_id.Value = 1 AND
+            Fields!item_istaxable.Value = True AND
+            Fields!IsSeparateBill.Value = False,
+            CDbl(
+                IIF(
+                    IsNothing(Fields!led_isfreight.Value),
+                    Fields!od_rate.Value,
+                    IIF(
+                        Fields!led_isfreight.Value = True,
+                        Fields!od_rate.Value + 1,
+                        Fields!od_rate.Value
+                    )
+                )
+            ) *
+            CDbl(Fields!od_unitvalue.Value) *
+            CDbl(IIF(
+                Fields!sm_isdraft.Value = 0,
+                Fields!od_qty.Value,
+                Fields!od_soldqty.Value
+            )),
+            0
+        )
+    ) = 0,
+    "",
+    "| ST - " &amp; FORMAT(
+        SUM(
+            IIF(
+                Fields!com_id.Value = 1 AND
+                Fields!item_istaxable.Value = True AND
+                Fields!IsSeparateBill.Value = False,
+                CDbl(
+                    IIF(
+                        IsNothing(Fields!led_isfreight.Value),
+                        Fields!od_rate.Value,
+                        IIF(
+                            Fields!led_isfreight.Value = True,
+                            Fields!od_rate.Value + 1,
+                            Fields!od_rate.Value
+                        )
+                    )
+                ) *
+                CDbl(Fields!od_unitvalue.Value) *
+                CDbl(IIF(
+                    Fields!sm_isdraft.Value = 0,
+                    Fields!od_qty.Value,
+                    Fields!od_soldqty.Value
+                )),
+                0
+            )
+        ),
+        "N0"
+    )
+)</Value>
+                                  <Style>
+                                    <FontFamily>nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value xml:space="preserve"> </Value>
+                                  <Style>
+                                    <FontFamily>nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value>=IIF(
+    SUM(
+        IIF(
+            Fields!com_id.Value = 1 AND
+            Fields!item_istaxable.Value = False AND
+            Fields!IsSeparateBill.Value = True,
+            CDbl(
+                IIF(
+                    IsNothing(Fields!led_isfreight.Value),
+                    Fields!od_rate.Value,
+                    IIF(
+                        Fields!led_isfreight.Value = True,
+                        Fields!od_rate.Value + 1,
+                        Fields!od_rate.Value
+                    )
+                )
+            ) *
+            CDbl(Fields!od_unitvalue.Value) *
+            CDbl(IIF(
+                Fields!sm_isdraft.Value = 0,
+                Fields!od_qty.Value,
+                Fields!od_soldqty.Value
+            )),
+            0
+        )
+    ) = 0,
+    "",
+    "| A.M.R.R - " &amp; FORMAT(
+        SUM(
+            IIF(
+                Fields!com_id.Value = 1 AND
+                Fields!item_istaxable.Value = False AND
+                Fields!IsSeparateBill.Value = True,
+                CDbl(
+                    IIF(
+                        IsNothing(Fields!led_isfreight.Value),
+                        Fields!od_rate.Value,
+                        IIF(
+                            Fields!led_isfreight.Value = True,
+                            Fields!od_rate.Value + 1,
+                            Fields!od_rate.Value
+                        )
+                    )
+                ) *
+                CDbl(Fields!od_unitvalue.Value) *
+                CDbl(IIF(
+                    Fields!sm_isdraft.Value = 0,
+                    Fields!od_qty.Value,
+                    Fields!od_soldqty.Value
+                )),
+                0
+            )
+        ),
+        "N0"
+    )
+)</Value>
                                   <Style>
                                     <FontFamily>nirmala UI</FontFamily>
                                     <FontSize>12pt</FontSize>
@@ -895,7 +1262,7 @@
                               <Style />
                             </Paragraph>
                           </Paragraphs>
-                          <rd:DefaultName>Textbox12</rd:DefaultName>
+                          <rd:DefaultName>Textbox31</rd:DefaultName>
                           <Style>
                             <Border>
                               <Color>LightGrey</Color>
@@ -1099,8 +1466,8 @@
               </Paragraph>
             </Paragraphs>
             <rd:DefaultName>Textbox4</rd:DefaultName>
-            <Top>3.06819in</Top>
-            <Left>0.18958in</Left>
+            <Top>3.01526in</Top>
+            <Left>0.21088in</Left>
             <Height>0.21875in</Height>
             <Width>4.21347in</Width>
             <ZIndex>3</ZIndex>
@@ -1151,8 +1518,8 @@
               </Paragraph>
             </Paragraphs>
             <rd:DefaultName>Textbox4</rd:DefaultName>
-            <Top>3.28573in</Top>
-            <Left>0.18958in</Left>
+            <Top>3.2328in</Top>
+            <Left>0.21088in</Left>
             <Height>0.21875in</Height>
             <Width>4.21348in</Width>
             <ZIndex>4</ZIndex>
@@ -1336,8 +1703,8 @@
               </TablixMembers>
             </TablixRowHierarchy>
             <DataSetName>usp_getKgSummaryBySalesOrder</DataSetName>
-            <Top>2.45016in</Top>
-            <Left>0.18957in</Left>
+            <Top>2.39723in</Top>
+            <Left>0.21087in</Left>
             <Height>0.5in</Height>
             <Width>2in</Width>
             <ZIndex>5</ZIndex>
@@ -1348,7 +1715,7 @@
             </Style>
           </Tablix>
         </ReportItems>
-        <Height>3.52531in</Height>
+        <Height>3.45155in</Height>
         <Style />
       </Body>
       <Width>4.42436in</Width>

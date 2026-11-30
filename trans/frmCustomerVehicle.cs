@@ -588,7 +588,8 @@ namespace standard.trans
                                 continue;
                             }
 
-                            string tallyXml = frmSales.TallyHelper.BuildSalesVoucherXml(salesMaster, salesDetails);
+                            string tallyXml = frmSales.TallyHelper.BuildSalesVoucherXml(salesMaster, salesDetails);                           
+
 
                             if (string.IsNullOrWhiteSpace(tallyXml))
                             {
@@ -604,6 +605,11 @@ namespace standard.trans
                                 result.Failed++;
                                 result.ErrorMessages.Add("Sales Order ID: " + soId + ", Invoice ID: " + smId + " - Empty response from Tally.");
                                 continue;
+                            }
+
+                            if (storedMaster != null)
+                            {
+                                db.Refresh(System.Data.Linq.RefreshMode.OverwriteCurrentValues, storedMaster);
                             }
 
                             if (response.StartsWith("ERROR:"))
@@ -632,7 +638,7 @@ namespace standard.trans
 
                             if (response.Contains("<CREATED>1</CREATED>"))
                             {
-                                result.Created++;
+                                result.Created++;                                
 
                                 db.usp_salesmasterUpdate(storedMaster.sm_id, storedMaster.sm_bookno, storedMaster.sm_refno, storedMaster.sm_date, storedMaster.led_id, storedMaster.sm_totqty, storedMaster.sm_totamount, storedMaster.sm_itemcount, storedMaster.sm_profit, storedMaster.sm_disamount, storedMaster.sm_taxamount, storedMaster.sm_taxpercentage, storedMaster.sm_packingcharge, storedMaster.sm_netamount, storedMaster.sm_received, storedMaster.sm_paidcommission, storedMaster.sm_paidpacking, storedMaster.sm_roundamount, storedMaster.sm_iscommissionclose, storedMaster.sm_ispackingclose, global.ucode, global.sysdate, storedMaster.sm_desc, storedMaster.sm_isclose, storedMaster.sm_isdraft, storedMaster.so_id, storedMaster.com_id, storedMaster.sm_istaxable, true, storedMaster.sm_guid, storedMaster.sm_agid);
 
