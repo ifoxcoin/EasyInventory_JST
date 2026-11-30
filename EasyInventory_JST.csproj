@@ -305,6 +305,9 @@
     <EmbeddedResource Include="report\rptLedgerOS.rdlc">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="report\rptLedgersOutstandingSummary.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
     <EmbeddedResource Include="report\rptLedgersOutstanding.rdlc">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -336,11 +339,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="report\rptAddPrint.rdlc" />
     <EmbeddedResource Include="report\rptPurchaseSummary.rdlc" />
+    <EmbeddedResource Include="report\rptSupplierOutstandingSummary.rdlc" />
     <EmbeddedResource Include="report\rptSupplierOutstanding.rdlc" />
     <EmbeddedResource Include="report\salinv.rdlc" />
     <EmbeddedResource Include="trans\frmCustomerVehicle.resx">
       <DependentUpon>frmCustomerVehicle.cs</DependentUpon>
-      <SubType>Designer</SubType>
+	  <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="trans\frmPackingReceipt.resx">
       <DependentUpon>frmPackingReceipt.cs</DependentUpon>
@@ -366,6 +370,7 @@
     </EmbeddedResource>
     <EmbeddedResource Include="trans\frmSalesOrder.resx">
       <DependentUpon>frmSalesOrder.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="trans\frmSales.resx">
       <DependentUpon>frmSales.cs</DependentUpon>
@@ -430,8 +435,8 @@
     </None>
     <None Include="classes\Inventory.dbml">
       <Generator>MSLinqToSQLGenerator</Generator>
-      <LastGenOutput>Inventory.designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
+      <LastGenOutput>Inventory.designer.cs</LastGenOutput>
     </None>
     <None Include="EasyInvDataSet.xsc">
       <DependentUpon>EasyInvDataSet.xsd</DependentUpon>
@@ -468,7 +473,9 @@
     <None Include="Properties\DataSources\standard.classes.usp_ledgermasterSelectResult1.datasource" />
     <None Include="Properties\DataSources\standard.classes.usp_LedgerOutstandingRptResult.datasource" />
     <None Include="Properties\DataSources\standard.classes.usp_LedgerwiseOutstandingReportResult.datasource" />
+    <None Include="Properties\DataSources\standard.classes.usp_NewLedgerOutstandingRptResult.datasource" />
     <None Include="Properties\DataSources\standard.classes.usp_NewOutstandingReportResult.datasource" />
+    <None Include="Properties\DataSources\standard.classes.usp_NewSupplierOutstandingRptResult.datasource" />
     <None Include="Properties\DataSources\standard.classes.usp_OutstandingReportResult.datasource" />
     <None Include="Properties\DataSources\standard.classes.usp_purchasedetailsSelectResult.datasource" />
     <None Include="Properties\DataSources\standard.classes.usp_routeSelectResult.datasource" />
@@ -505,6 +512,7 @@
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="report\rptSalesTotalItemList.rdlc" />
     <None Include="Resources\delete.gif" />
   </ItemGroup>
   <ItemGroup>
