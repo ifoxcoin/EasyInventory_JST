@@ -102,15 +102,15 @@ namespace standard.classes
     partial void Insertitem(item instance);
     partial void Updateitem(item instance);
     partial void Deleteitem(item instance);
-        #endregion
-
-        public InventoryDataContext() :
-                base(global::standard.Properties.Settings.Default.constr, mappingSource)
-        {
-            OnCreated();
-        }
-
-        public InventoryDataContext(string connection) : 
+    #endregion
+		
+		public InventoryDataContext() : 
+				base(global::standard.Properties.Settings.Default.constr, mappingSource)
+		{
+			OnCreated();
+		}
+		
+		public InventoryDataContext(string connection) : 
 				base(connection, mappingSource)
 		{
 			OnCreated();
@@ -34581,6 +34581,8 @@ namespace standard.classes
 		
 		private string _item_tamilname;
 		
+		private decimal _item_taxpercentage;
+		
 		private System.Nullable<long> _cat_id;
 		
 		private string _cat_name;
@@ -34895,6 +34897,22 @@ namespace standard.classes
 				if ((this._item_tamilname != value))
 				{
 					this._item_tamilname = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_item_taxpercentage", DbType="Decimal(18,3) NOT NULL")]
+		public decimal item_taxpercentage
+		{
+			get
+			{
+				return this._item_taxpercentage;
+			}
+			set
+			{
+				if ((this._item_taxpercentage != value))
+				{
+					this._item_taxpercentage = value;
 				}
 			}
 		}
