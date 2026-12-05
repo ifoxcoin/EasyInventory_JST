@@ -1327,6 +1327,49 @@
                     <TablixCell />
                   </TablixCells>
                 </TablixRow>
+                <TablixRow>
+                  <Height>0.635cm</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox8">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value />
+                                  <Style>
+                                    <FontFamily>Nirmala UI</FontFamily>
+                                    <FontSize>12pt</FontSize>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox8</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                        <ColSpan>4</ColSpan>
+                        <rd:Selected>true</rd:Selected>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell />
+                  </TablixCells>
+                </TablixRow>
               </TablixRows>
             </TablixBody>
             <TablixColumnHierarchy>
@@ -1379,6 +1422,7 @@
                     <TablixMember />
                     <TablixMember />
                     <TablixMember />
+                    <TablixMember />
                   </TablixMembers>
                 </TablixMember>
               </TablixMembers>
@@ -1392,7 +1436,7 @@
             </SortExpressions>
             <Top>1.45202cm</Top>
             <Left>0.48154cm</Left>
-            <Height>4.31217cm</Height>
+            <Height>4.94717cm</Height>
             <Width>10.7022cm</Width>
             <Style>
               <Border>
@@ -1512,7 +1556,7 @@
               </Paragraph>
             </Paragraphs>
             <rd:DefaultName>Textbox4</rd:DefaultName>
-            <Top>3.01526in</Top>
+            <Top>3.3271in</Top>
             <Left>0.21088in</Left>
             <Height>0.21875in</Height>
             <Width>4.21347in</Width>
@@ -1564,7 +1608,7 @@
               </Paragraph>
             </Paragraphs>
             <rd:DefaultName>Textbox4</rd:DefaultName>
-            <Top>3.2328in</Top>
+            <Top>3.54464in</Top>
             <Left>0.21088in</Left>
             <Height>0.21875in</Height>
             <Width>4.21348in</Width>
@@ -1749,7 +1793,7 @@
               </TablixMembers>
             </TablixRowHierarchy>
             <DataSetName>usp_getKgSummaryBySalesOrder</DataSetName>
-            <Top>2.39723in</Top>
+            <Top>2.70907in</Top>
             <Left>0.21087in</Left>
             <Height>0.5in</Height>
             <Width>2in</Width>
@@ -1761,7 +1805,7 @@
             </Style>
           </Tablix>
         </ReportItems>
-        <Height>3.45155in</Height>
+        <Height>3.76405in</Height>
         <Style />
       </Body>
       <Width>4.42436in</Width>
