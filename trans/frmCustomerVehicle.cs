@@ -29,6 +29,8 @@ namespace standard.trans
         private ComboBox comboBox1;
         private Label label1;
         private Label label2;
+        private BindingSource uspGetCustomerVehicleDetailinSalesorderResultBindingSource;
+        private bool cityAscending = true;
         private DataGridViewTextBoxColumn soidDataGridViewTextBoxColumn;
         private DataGridViewTextBoxColumn sodateDataGridViewTextBoxColumn;
         private DataGridViewTextBoxColumn vhidDataGridViewTextBoxColumn;
@@ -41,8 +43,6 @@ namespace standard.trans
         private DataGridViewComboBoxColumn update_vh_number;
         private DataGridViewTextBoxColumn update_led_deliveryorder;
         private DataGridViewButtonColumn btnUpdateVehicleNo;
-        private BindingSource uspGetCustomerVehicleDetailinSalesorderResultBindingSource;
-        private bool cityAscending = true;
         private bool customerAscending = true;
 
         public int soid
@@ -67,7 +67,7 @@ namespace standard.trans
         {
             InitializeComponent();
             dataGridView1.CellPainting += dataGridView1_CellPainting;
-            dataGridView1.RowTemplate.Height = 45;
+            dataGridView1.RowTemplate.Height = 35;
             dataGridView1.ColumnHeaderMouseClick += dataGridView1_ColumnHeaderMouseClick;
             dataGridView1.DataBindingComplete += dataGridView1_DataBindingComplete;
             dataGridView1.CellContentClick += dataGridView1_CellContentClick;
@@ -933,6 +933,13 @@ namespace standard.trans
             this.dtpfdate = new System.Windows.Forms.DateTimePicker();
             this.label1 = new System.Windows.Forms.Label();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
+            this.vehicleBindingSource = new System.Windows.Forms.BindingSource(this.components);
+            this.uspGetCustomerVehicleDetailinSalesorderResultBindingSource = new System.Windows.Forms.BindingSource(this.components);
+            this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
+            this.cmdUpdate = new mylib.lightbutton();
+            this.lightbutton1 = new mylib.lightbutton();
+            this.comboBox1 = new System.Windows.Forms.ComboBox();
+            this.label2 = new System.Windows.Forms.Label();
             this.soidDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.sodateDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.vhidDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -943,15 +950,8 @@ namespace standard.trans
             this.vhnumberDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.leddeliveryorderDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.update_vh_number = new System.Windows.Forms.DataGridViewComboBoxColumn();
-            this.vehicleBindingSource = new System.Windows.Forms.BindingSource(this.components);
             this.update_led_deliveryorder = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.btnUpdateVehicleNo = new System.Windows.Forms.DataGridViewButtonColumn();
-            this.uspGetCustomerVehicleDetailinSalesorderResultBindingSource = new System.Windows.Forms.BindingSource(this.components);
-            this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
-            this.cmdUpdate = new mylib.lightbutton();
-            this.lightbutton1 = new mylib.lightbutton();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
-            this.label2 = new System.Windows.Forms.Label();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
@@ -974,7 +974,7 @@ namespace standard.trans
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 50F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 58F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(1531, 701);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(1409, 701);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // tableLayoutPanel2
@@ -993,7 +993,7 @@ namespace standard.trans
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
             this.tableLayoutPanel2.RowCount = 1;
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(1525, 44);
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(1403, 44);
             this.tableLayoutPanel2.TabIndex = 0;
             // 
             // dtpfdate
@@ -1053,132 +1053,12 @@ namespace standard.trans
             this.dataGridView1.RowHeadersWidth = 62;
             this.dataGridView1.RowTemplate.DefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
             this.dataGridView1.RowTemplate.Height = 30;
-            this.dataGridView1.Size = new System.Drawing.Size(1525, 587);
+            this.dataGridView1.Size = new System.Drawing.Size(1403, 587);
             this.dataGridView1.TabIndex = 1;
-            // 
-            // soidDataGridViewTextBoxColumn
-            // 
-            this.soidDataGridViewTextBoxColumn.DataPropertyName = "so_id";
-            this.soidDataGridViewTextBoxColumn.HeaderText = "so_id";
-            this.soidDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.soidDataGridViewTextBoxColumn.Name = "soidDataGridViewTextBoxColumn";
-            this.soidDataGridViewTextBoxColumn.Visible = false;
-            this.soidDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // sodateDataGridViewTextBoxColumn
-            // 
-            this.sodateDataGridViewTextBoxColumn.DataPropertyName = "so_date";
-            this.sodateDataGridViewTextBoxColumn.HeaderText = "so_date";
-            this.sodateDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.sodateDataGridViewTextBoxColumn.Name = "sodateDataGridViewTextBoxColumn";
-            this.sodateDataGridViewTextBoxColumn.Visible = false;
-            this.sodateDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // vhidDataGridViewTextBoxColumn
-            // 
-            this.vhidDataGridViewTextBoxColumn.DataPropertyName = "vh_id";
-            this.vhidDataGridViewTextBoxColumn.HeaderText = "vh_id";
-            this.vhidDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.vhidDataGridViewTextBoxColumn.Name = "vhidDataGridViewTextBoxColumn";
-            this.vhidDataGridViewTextBoxColumn.Resizable = System.Windows.Forms.DataGridViewTriState.True;
-            this.vhidDataGridViewTextBoxColumn.Visible = false;
-            this.vhidDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // ledidDataGridViewTextBoxColumn
-            // 
-            this.ledidDataGridViewTextBoxColumn.DataPropertyName = "led_id";
-            this.ledidDataGridViewTextBoxColumn.HeaderText = "led_id";
-            this.ledidDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.ledidDataGridViewTextBoxColumn.Name = "ledidDataGridViewTextBoxColumn";
-            this.ledidDataGridViewTextBoxColumn.ReadOnly = true;
-            this.ledidDataGridViewTextBoxColumn.Visible = false;
-            this.ledidDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // Select
-            // 
-            this.Select.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            this.Select.FalseValue = false;
-            this.Select.HeaderText = "Select";
-            this.Select.IndeterminateValue = false;
-            this.Select.Name = "Select";
-            this.Select.TrueValue = true;
-            // 
-            // ledaddress2DataGridViewTextBoxColumn
-            // 
-            this.ledaddress2DataGridViewTextBoxColumn.DataPropertyName = "led_address2";
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.ledaddress2DataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle1;
-            this.ledaddress2DataGridViewTextBoxColumn.HeaderText = "City";
-            this.ledaddress2DataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.ledaddress2DataGridViewTextBoxColumn.Name = "ledaddress2DataGridViewTextBoxColumn";
-            this.ledaddress2DataGridViewTextBoxColumn.ReadOnly = true;
-            this.ledaddress2DataGridViewTextBoxColumn.Width = 150;
-            // 
-            // lednameDataGridViewTextBoxColumn
-            // 
-            this.lednameDataGridViewTextBoxColumn.DataPropertyName = "led_name";
-            this.lednameDataGridViewTextBoxColumn.HeaderText = "Customer";
-            this.lednameDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.lednameDataGridViewTextBoxColumn.Name = "lednameDataGridViewTextBoxColumn";
-            this.lednameDataGridViewTextBoxColumn.ReadOnly = true;
-            this.lednameDataGridViewTextBoxColumn.Width = 300;
-            // 
-            // vhnumberDataGridViewTextBoxColumn
-            // 
-            this.vhnumberDataGridViewTextBoxColumn.DataPropertyName = "vh_number";
-             dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
-            this.vhnumberDataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle2;
-            this.vhnumberDataGridViewTextBoxColumn.HeaderText = "Vehicle No.";
-            this.vhnumberDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.vhnumberDataGridViewTextBoxColumn.Name = "vhnumberDataGridViewTextBoxColumn";
-            this.vhnumberDataGridViewTextBoxColumn.ReadOnly = true;
-            this.vhnumberDataGridViewTextBoxColumn.Width = 200;
-            // 
-            // leddeliveryorderDataGridViewTextBoxColumn
-            // 
-            this.leddeliveryorderDataGridViewTextBoxColumn.DataPropertyName = "led_deliveryorder";
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
-            this.leddeliveryorderDataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle3;
-            this.leddeliveryorderDataGridViewTextBoxColumn.HeaderText = "Delivery Order";
-            this.leddeliveryorderDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.leddeliveryorderDataGridViewTextBoxColumn.Name = "leddeliveryorderDataGridViewTextBoxColumn";
-            this.leddeliveryorderDataGridViewTextBoxColumn.ReadOnly = true;
-            this.leddeliveryorderDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // update_vh_number
-            // 
-            this.update_vh_number.DataPropertyName = "vh_id";
-            this.update_vh_number.DataSource = this.vehicleBindingSource;
-            this.update_vh_number.DisplayMember = "vh_number";
-            this.update_vh_number.DisplayStyle = System.Windows.Forms.DataGridViewComboBoxDisplayStyle.ComboBox;
-            this.update_vh_number.HeaderText = "update Vehicle No.";
-            this.update_vh_number.Name = "update_vh_number";
-            this.update_vh_number.Resizable = System.Windows.Forms.DataGridViewTriState.True;
-            this.update_vh_number.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
-            this.update_vh_number.ValueMember = "vh_id";
-            this.update_vh_number.Width = 200;
             // 
             // vehicleBindingSource
             // 
             this.vehicleBindingSource.DataSource = typeof(standard.classes.vehicle);
-            // 
-            // update_led_deliveryorder
-            // 
-            this.update_led_deliveryorder.DataPropertyName = "Update Delivery No";
-            this.update_led_deliveryorder.HeaderText = "Update DL Order No.";
-            this.update_led_deliveryorder.MinimumWidth = 8;
-            this.update_led_deliveryorder.Name = "update_led_deliveryorder";
-            this.update_led_deliveryorder.Width = 200;
-            // 
-            // btnUpdateVehicleNo
-            // 
-            this.btnUpdateVehicleNo.HeaderText = "Update VL No";
-            this.btnUpdateVehicleNo.Name = "btnUpdateVehicleNo";
-            this.btnUpdateVehicleNo.ReadOnly = true;
-            this.btnUpdateVehicleNo.Text = "Update";
-            this.btnUpdateVehicleNo.UseColumnTextForButtonValue = true;
-            this.btnUpdateVehicleNo.FlatStyle = FlatStyle.Standard;
-            this.btnUpdateVehicleNo.Width = 110;
             // 
             // uspGetCustomerVehicleDetailinSalesorderResultBindingSource
             // 
@@ -1258,6 +1138,126 @@ namespace standard.trans
             this.label2.TabIndex = 3;
             this.label2.Text = "Update Vehicle No";
             this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // soidDataGridViewTextBoxColumn
+            // 
+            this.soidDataGridViewTextBoxColumn.DataPropertyName = "so_id";
+            this.soidDataGridViewTextBoxColumn.HeaderText = "so_id";
+            this.soidDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.soidDataGridViewTextBoxColumn.Name = "soidDataGridViewTextBoxColumn";
+            this.soidDataGridViewTextBoxColumn.Visible = false;
+            this.soidDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // sodateDataGridViewTextBoxColumn
+            // 
+            this.sodateDataGridViewTextBoxColumn.DataPropertyName = "so_date";
+            this.sodateDataGridViewTextBoxColumn.HeaderText = "so_date";
+            this.sodateDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.sodateDataGridViewTextBoxColumn.Name = "sodateDataGridViewTextBoxColumn";
+            this.sodateDataGridViewTextBoxColumn.Visible = false;
+            this.sodateDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // vhidDataGridViewTextBoxColumn
+            // 
+            this.vhidDataGridViewTextBoxColumn.DataPropertyName = "vh_id";
+            this.vhidDataGridViewTextBoxColumn.HeaderText = "vh_id";
+            this.vhidDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.vhidDataGridViewTextBoxColumn.Name = "vhidDataGridViewTextBoxColumn";
+            this.vhidDataGridViewTextBoxColumn.Resizable = System.Windows.Forms.DataGridViewTriState.True;
+            this.vhidDataGridViewTextBoxColumn.Visible = false;
+            this.vhidDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // ledidDataGridViewTextBoxColumn
+            // 
+            this.ledidDataGridViewTextBoxColumn.DataPropertyName = "led_id";
+            this.ledidDataGridViewTextBoxColumn.HeaderText = "led_id";
+            this.ledidDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.ledidDataGridViewTextBoxColumn.Name = "ledidDataGridViewTextBoxColumn";
+            this.ledidDataGridViewTextBoxColumn.ReadOnly = true;
+            this.ledidDataGridViewTextBoxColumn.Visible = false;
+            this.ledidDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // Select
+            // 
+            this.Select.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.Select.FalseValue = false;
+            this.Select.HeaderText = "Select";
+            this.Select.IndeterminateValue = false;
+            this.Select.Name = "Select";
+            this.Select.TrueValue = true;
+            // 
+            // ledaddress2DataGridViewTextBoxColumn
+            // 
+            this.ledaddress2DataGridViewTextBoxColumn.DataPropertyName = "led_address2";
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.ledaddress2DataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle1;
+            this.ledaddress2DataGridViewTextBoxColumn.HeaderText = "City";
+            this.ledaddress2DataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.ledaddress2DataGridViewTextBoxColumn.Name = "ledaddress2DataGridViewTextBoxColumn";
+            this.ledaddress2DataGridViewTextBoxColumn.ReadOnly = true;
+            this.ledaddress2DataGridViewTextBoxColumn.Width = 150;
+            // 
+            // lednameDataGridViewTextBoxColumn
+            // 
+            this.lednameDataGridViewTextBoxColumn.DataPropertyName = "led_name";
+            this.lednameDataGridViewTextBoxColumn.HeaderText = "Customer";
+            this.lednameDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.lednameDataGridViewTextBoxColumn.Name = "lednameDataGridViewTextBoxColumn";
+            this.lednameDataGridViewTextBoxColumn.ReadOnly = true;
+            this.lednameDataGridViewTextBoxColumn.Width = 300;
+            // 
+            // vhnumberDataGridViewTextBoxColumn
+            // 
+            this.vhnumberDataGridViewTextBoxColumn.DataPropertyName = "vh_number";
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
+            this.vhnumberDataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle2;
+            this.vhnumberDataGridViewTextBoxColumn.HeaderText = "Vehicle No.";
+            this.vhnumberDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.vhnumberDataGridViewTextBoxColumn.Name = "vhnumberDataGridViewTextBoxColumn";
+            this.vhnumberDataGridViewTextBoxColumn.ReadOnly = true;
+            this.vhnumberDataGridViewTextBoxColumn.Width = 200;
+            // 
+            // leddeliveryorderDataGridViewTextBoxColumn
+            // 
+            this.leddeliveryorderDataGridViewTextBoxColumn.DataPropertyName = "led_deliveryorder";
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
+            this.leddeliveryorderDataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle3;
+            this.leddeliveryorderDataGridViewTextBoxColumn.HeaderText = "Delivery Order";
+            this.leddeliveryorderDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.leddeliveryorderDataGridViewTextBoxColumn.Name = "leddeliveryorderDataGridViewTextBoxColumn";
+            this.leddeliveryorderDataGridViewTextBoxColumn.ReadOnly = true;
+            this.leddeliveryorderDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // update_vh_number
+            // 
+            this.update_vh_number.DataPropertyName = "vh_id";
+            this.update_vh_number.DataSource = this.vehicleBindingSource;
+            this.update_vh_number.DisplayMember = "vh_number";
+            this.update_vh_number.DisplayStyle = System.Windows.Forms.DataGridViewComboBoxDisplayStyle.ComboBox;
+            this.update_vh_number.HeaderText = "update Vehicle No.";
+            this.update_vh_number.Name = "update_vh_number";
+            this.update_vh_number.Resizable = System.Windows.Forms.DataGridViewTriState.True;
+            this.update_vh_number.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
+            this.update_vh_number.ValueMember = "vh_id";
+            this.update_vh_number.Width = 200;
+            // 
+            // update_led_deliveryorder
+            // 
+            this.update_led_deliveryorder.DataPropertyName = "Update Delivery No";
+            this.update_led_deliveryorder.HeaderText = "Update DL Order No.";
+            this.update_led_deliveryorder.MinimumWidth = 8;
+            this.update_led_deliveryorder.Name = "update_led_deliveryorder";
+            this.update_led_deliveryorder.Width = 200;
+            // 
+            // btnUpdateVehicleNo
+            // 
+            this.btnUpdateVehicleNo.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
+            this.btnUpdateVehicleNo.HeaderText = "Update VL No";
+            this.btnUpdateVehicleNo.Name = "btnUpdateVehicleNo";
+            this.btnUpdateVehicleNo.ReadOnly = true;
+            this.btnUpdateVehicleNo.Text = "Update";
+            this.btnUpdateVehicleNo.UseColumnTextForButtonValue = true;
+            this.btnUpdateVehicleNo.Width = 119;
             // 
             // frmCustomerVehicle
             // 
