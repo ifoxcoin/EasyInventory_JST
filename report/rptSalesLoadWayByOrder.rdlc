@@ -800,10 +800,60 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=IIF(
+    SUM(
+        IIF(
+            Fields!com_id.Value = 2 AND
+            Fields!item_istaxable.Value = True AND
+            Fields!IsSeparateBill.Value = False,
+
+            CDbl(Fields!od_rate.Value) *
+            CDbl(Fields!od_unitvalue.Value) *
+            CDbl(IIF(
+                Fields!sm_isdraft.Value = 0,
+                Fields!od_qty.Value,
+                Fields!od_soldqty.Value
+            )) *
+            CDbl(IIF(
+                IsNothing(Fields!item_taxpercentage.Value),
+                0,
+                Fields!item_taxpercentage.Value
+            )) / 100,
+
+            0
+        )
+    ) = 0,
+    "",
+    "JT - " &amp; FORMAT(
+        SUM(
+            IIF(
+                Fields!com_id.Value = 2 AND
+                Fields!item_istaxable.Value = True AND
+                Fields!IsSeparateBill.Value = False,
+
+                CDbl(Fields!od_rate.Value) *
+                CDbl(Fields!od_unitvalue.Value) *
+                CDbl(IIF(
+                    Fields!sm_isdraft.Value = 0,
+                    Fields!od_qty.Value,
+                    Fields!od_soldqty.Value
+                )) *
+                CDbl(IIF(
+                    IsNothing(Fields!item_taxpercentage.Value),
+                    0,
+                    Fields!item_taxpercentage.Value
+                )) / 100,
+
+                0
+            )
+        ),
+        "N2"
+    )
+)</Value>
                                   <Style>
-                                    <FontFamily>Nirmala UI</FontFamily>
+                                    <FontFamily>nirmala UI</FontFamily>
                                     <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -875,10 +925,72 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=IIF(
+    SUM(
+        IIF(
+            Fields!com_id.Value = 1 AND
+            Fields!item_istaxable.Value = True AND
+            Fields!IsSeparateBill.Value = False,
+
+            IIF(
+                Fields!cat_id.Value = 39,
+                CDbl(Fields!od_soldqty.Value) *
+                CDbl(Fields!od_rate.Value),
+
+                CDbl(Fields!od_rate.Value) *
+                CDbl(Fields!od_unitvalue.Value) *
+                CDbl(IIF(
+                    Fields!sm_isdraft.Value = 0,
+                    Fields!od_qty.Value,
+                    Fields!od_soldqty.Value
+                ))
+            ) *
+            CDbl(IIF(
+                IsNothing(Fields!item_taxpercentage.Value),
+                0,
+                Fields!item_taxpercentage.Value
+            )) / 100,
+
+            0
+        )
+    ) = 0,
+    "",
+    " ST - " &amp; FORMAT(
+        SUM(
+            IIF(
+                Fields!com_id.Value = 1 AND
+                Fields!item_istaxable.Value = True AND
+                Fields!IsSeparateBill.Value = False,
+
+                IIF(
+                    Fields!cat_id.Value = 39,
+                    CDbl(Fields!od_soldqty.Value) *
+                    CDbl(Fields!od_rate.Value),
+
+                    CDbl(Fields!od_rate.Value) *
+                    CDbl(Fields!od_unitvalue.Value) *
+                    CDbl(IIF(
+                        Fields!sm_isdraft.Value = 0,
+                        Fields!od_qty.Value,
+                        Fields!od_soldqty.Value
+                    ))
+                ) *
+                CDbl(IIF(
+                    IsNothing(Fields!item_taxpercentage.Value),
+                    0,
+                    Fields!item_taxpercentage.Value
+                )) / 100,
+
+                0
+            )
+        ),
+        "N2"
+    )
+)</Value>
                                   <Style>
-                                    <FontFamily>Nirmala UI</FontFamily>
+                                    <FontFamily>nirmala UI</FontFamily>
                                     <FontSize>12pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -923,51 +1035,28 @@
             Fields!item_istaxable.Value = False AND
             Fields!IsSeparateBill.Value = False,
 
-            CDbl(
-                IIF(
-                    IsNothing(Fields!led_isfreight.Value),
-                    Fields!od_rate.Value - 1,
-                    IIF(
-                        Fields!led_isfreight.Value = True,
-                        Fields!od_rate.Value,
-                        Fields!od_rate.Value - 1
-                    )
-                )
-            ) *
+            CDbl(Fields!od_rate.Value) *
             CDbl(Fields!od_unitvalue.Value) *
-            CDbl(IIF(
-                Fields!sm_isdraft.Value = 0,
-                Fields!od_qty.Value,
-                Fields!od_soldqty.Value
-            )),
+            CDbl(Fields!od_qty.Value),
+
             0
         )
     ) = 0,
+
     "",
-    "J - " &amp; FORMAT(
+
+    "J - " &amp;
+    FORMAT(
         SUM(
             IIF(
                 Fields!com_id.Value = 2 AND
                 Fields!item_istaxable.Value = False AND
                 Fields!IsSeparateBill.Value = False,
 
-                CDbl(
-                    IIF(
-                        IsNothing(Fields!led_isfreight.Value),
-                        Fields!od_rate.Value - 1,
-                        IIF(
-                            Fields!led_isfreight.Value = True,
-                            Fields!od_rate.Value,
-                            Fields!od_rate.Value - 1
-                        )
-                    )
-                ) *
+                CDbl(Fields!od_rate.Value) *
                 CDbl(Fields!od_unitvalue.Value) *
-                CDbl(IIF(
-                    Fields!sm_isdraft.Value = 0,
-                    Fields!od_qty.Value,
-                    Fields!od_soldqty.Value
-                )),
+                CDbl(Fields!od_qty.Value),
+
                 0
             )
         ),
@@ -997,33 +1086,33 @@
             Fields!IsSeparateBill.Value = False,
 
             (
-                CDbl(IIF(
-                    IsNothing(Fields!led_isfreight.Value),
-                    Fields!od_rate.Value - 1,
-                    IIF(
-                        Fields!led_isfreight.Value = True,
-                        Fields!od_rate.Value,
-                        Fields!od_rate.Value - 1
-                    )
-                )) *
+                CDbl(Fields!od_rate.Value) *
                 CDbl(Fields!od_unitvalue.Value) *
-                CDbl(IIF(
-                    Fields!sm_isdraft.Value = 0,
-                    Fields!od_qty.Value,
-                    Fields!od_soldqty.Value
-                ))
-            ) *
-            (1 + CDbl(IIF(
-                IsNothing(Fields!item_taxpercentage.Value),
-                0,
-                Fields!item_taxpercentage.Value
-            )) / 100),
-
+                CDbl(Fields!od_qty.Value)
+            )
+            +
+            (
+                (
+                    CDbl(Fields!od_rate.Value) *
+                    CDbl(Fields!od_unitvalue.Value) *
+                    CDbl(Fields!od_qty.Value)
+                ) / 100 *
+                CDbl(
+                    IIF(
+                        IsNothing(Fields!item_taxpercentage.Value),
+                        0,
+                        Fields!item_taxpercentage.Value
+                    )
+                )
+            ),
             0
         )
     ) = 0,
+
     "",
-    "| JT - " &amp; FORMAT(
+
+    "| JT - " &amp;
+    FORMAT(
         SUM(
             IIF(
                 Fields!com_id.Value = 2 AND
@@ -1031,28 +1120,25 @@
                 Fields!IsSeparateBill.Value = False,
 
                 (
-                    CDbl(IIF(
-                        IsNothing(Fields!led_isfreight.Value),
-                        Fields!od_rate.Value - 1,
-                        IIF(
-                            Fields!led_isfreight.Value = True,
-                            Fields!od_rate.Value,
-                            Fields!od_rate.Value - 1
-                        )
-                    )) *
+                    CDbl(Fields!od_rate.Value) *
                     CDbl(Fields!od_unitvalue.Value) *
-                    CDbl(IIF(
-                        Fields!sm_isdraft.Value = 0,
-                        Fields!od_qty.Value,
-                        Fields!od_soldqty.Value
-                    ))
-                ) *
-                (1 + CDbl(IIF(
-                    IsNothing(Fields!item_taxpercentage.Value),
-                    0,
-                    Fields!item_taxpercentage.Value
-                )) / 100),
-
+                    CDbl(Fields!od_qty.Value)
+                )
+                +
+                (
+                    (
+                        CDbl(Fields!od_rate.Value) *
+                        CDbl(Fields!od_unitvalue.Value) *
+                        CDbl(Fields!od_qty.Value)
+                    ) / 100 *
+                    CDbl(
+                        IIF(
+                            IsNothing(Fields!item_taxpercentage.Value),
+                            0,
+                            Fields!item_taxpercentage.Value
+                        )
+                    )
+                ),
                 0
             )
         ),
@@ -1081,47 +1167,26 @@
             Fields!item_istaxable.Value = False AND
             Fields!IsSeparateBill.Value = False,
 
-            CDbl(IIF(
-                IsNothing(Fields!led_isfreight.Value),
-                Fields!od_rate.Value - 1,
-                IIF(
-                    Fields!led_isfreight.Value = True,
-                    Fields!od_rate.Value,
-                    Fields!od_rate.Value - 1
-                )
-            )) *
+            CDbl(Fields!od_rate.Value) *
             CDbl(Fields!od_unitvalue.Value) *
-            CDbl(IIF(
-                Fields!sm_isdraft.Value = 0,
-                Fields!od_qty.Value,
-                Fields!od_soldqty.Value
-            )),
+            CDbl(Fields!od_qty.Value),
             0
         )
     ) = 0,
+
     "",
-    "| S - " &amp; FORMAT(
+
+    "| S - " &amp;
+    FORMAT(
         SUM(
             IIF(
                 Fields!com_id.Value = 1 AND
                 Fields!item_istaxable.Value = False AND
                 Fields!IsSeparateBill.Value = False,
 
-                CDbl(IIF(
-                    IsNothing(Fields!led_isfreight.Value),
-                    Fields!od_rate.Value - 1,
-                    IIF(
-                        Fields!led_isfreight.Value = True,
-                        Fields!od_rate.Value,
-                        Fields!od_rate.Value - 1
-                    )
-                )) *
+                CDbl(Fields!od_rate.Value) *
                 CDbl(Fields!od_unitvalue.Value) *
-                CDbl(IIF(
-                    Fields!sm_isdraft.Value = 0,
-                    Fields!od_qty.Value,
-                    Fields!od_soldqty.Value
-                )),
+                CDbl(Fields!od_qty.Value),
                 0
             )
         ),
@@ -1146,106 +1211,83 @@
                                   <Value>=IIF(
     SUM(
         IIF(
-            Fields!com_id.Value = 1 AND
+            (Fields!com_id.Value = 1 OR Fields!cat_id.Value = 39) AND
             Fields!item_istaxable.Value = True AND
             Fields!IsSeparateBill.Value = False,
+
             IIF(
                 Fields!cat_id.Value = 39,
                 CDbl(Fields!od_qty.Value) *
                 CDbl(Fields!od_soldqty.Value) *
-                CDbl(IIF(
-                    IsNothing(Fields!led_isfreight.Value),
-                    Fields!od_rate.Value - 1,
-                    IIF(
-                        Fields!led_isfreight.Value = True,
-                        Fields!od_rate.Value,
-                        Fields!od_rate.Value - 1
-                    )
-                )),
-                CDbl(IIF(
-                    IsNothing(Fields!led_isfreight.Value),
-                    Fields!od_rate.Value - 1,
-                    IIF(
-                        Fields!led_isfreight.Value = True,
-                        Fields!od_rate.Value,
-                        Fields!od_rate.Value - 1
-                    )
-                )) *
+                CDbl(Fields!od_rate.Value),
+
+                CDbl(Fields!od_rate.Value) *
                 CDbl(Fields!od_unitvalue.Value) *
+                CDbl(Fields!od_qty.Value)
+            )
+            +
+            (
                 IIF(
-                    Fields!sm_isdraft.Value = 0,
-                    Fields!od_qty.Value,
-                    Fields!od_soldqty.Value
+                    Fields!cat_id.Value = 39,
+                    CDbl(Fields!od_qty.Value) *
+                    CDbl(Fields!od_soldqty.Value) *
+                    CDbl(Fields!od_rate.Value),
+
+                    CDbl(Fields!od_rate.Value) *
+                    CDbl(Fields!od_unitvalue.Value) *
+                    CDbl(Fields!od_qty.Value)
                 )
+                *
+                CDbl(
+                    IIF(
+                        IsNothing(Fields!item_taxpercentage.Value),
+                        0,
+                        Fields!item_taxpercentage.Value
+                    )
+                ) / 100
             ),
             0
         )
     ) = 0,
     "",
-    "| ST - " &amp; FORMAT(
+    "| ST - " &amp;
+    FORMAT(
         SUM(
             IIF(
-                Fields!com_id.Value = 1 AND
+                (Fields!com_id.Value = 1 OR Fields!cat_id.Value = 39) AND
                 Fields!item_istaxable.Value = True AND
                 Fields!IsSeparateBill.Value = False,
+
                 IIF(
                     Fields!cat_id.Value = 39,
+                    CDbl(Fields!od_qty.Value) *
                     CDbl(Fields!od_soldqty.Value) *
-                    CDbl(IIF(
-                        IsNothing(Fields!led_isfreight.Value),
-                        Fields!od_rate.Value - 1,
-                        IIF(
-                            Fields!led_isfreight.Value = True,
-                            Fields!od_rate.Value,
-                            Fields!od_rate.Value - 1
-                        )
-                    )),
-                    CDbl(IIF(
-                        IsNothing(Fields!led_isfreight.Value),
-                        Fields!od_rate.Value - 1,
-                        IIF(
-                            Fields!led_isfreight.Value = True,
-                            Fields!od_rate.Value,
-                            Fields!od_rate.Value - 1
-                        )
-                    )) *
+                    CDbl(Fields!od_rate.Value),
+
+                    CDbl(Fields!od_rate.Value) *
                     CDbl(Fields!od_unitvalue.Value) *
-                    IIF(
-                        Fields!sm_isdraft.Value = 0,
-                        Fields!od_qty.Value,
-                        Fields!od_soldqty.Value
-                    )
-                ) +
+                    CDbl(Fields!od_qty.Value)
+                )
+                +
                 (
                     IIF(
                         Fields!cat_id.Value = 39,
+                        CDbl(Fields!od_qty.Value) *
                         CDbl(Fields!od_soldqty.Value) *
-                        CDbl(IIF(
-                            IsNothing(Fields!led_isfreight.Value),
-                            Fields!od_rate.Value - 1,
-                            IIF(
-                                Fields!led_isfreight.Value = True,
-                                Fields!od_rate.Value,
-                                Fields!od_rate.Value - 1
-                            )
-                        )),
-                        CDbl(IIF(
-                            IsNothing(Fields!led_isfreight.Value),
-                            Fields!od_rate.Value - 1,
-                            IIF(
-                                Fields!led_isfreight.Value = True,
-                                Fields!od_rate.Value,
-                                Fields!od_rate.Value - 1
-                            )
-                        )) *
+                        CDbl(Fields!od_rate.Value),
+
+                        CDbl(Fields!od_rate.Value) *
                         CDbl(Fields!od_unitvalue.Value) *
+                        CDbl(Fields!od_qty.Value)
+                    )
+                    *
+                    CDbl(
                         IIF(
-                            Fields!sm_isdraft.Value = 0,
-                            Fields!od_qty.Value,
-                            Fields!od_soldqty.Value
+                            IsNothing(Fields!item_taxpercentage.Value),
+                            0,
+                            Fields!item_taxpercentage.Value
                         )
-                    ) *
-                    CDbl(Fields!item_taxpercentage.Value) / 100
+                    ) / 100
                 ),
                 0
             )
@@ -1274,50 +1316,37 @@
             Fields!com_id.Value = 1 AND
             Fields!item_istaxable.Value = False AND
             Fields!IsSeparateBill.Value = True,
+
+            CDbl(Fields!od_rate.Value) *
+            CDbl(Fields!od_unitvalue.Value) *
             CDbl(
                 IIF(
-                    IsNothing(Fields!led_isfreight.Value),
-                    Fields!od_rate.Value - 1,
-                    IIF(
-                        Fields!led_isfreight.Value = True,
-                        Fields!od_rate.Value,
-                        Fields!od_rate.Value - 1
-                    )
+                    Fields!sm_isdraft.Value = 0,
+                    Fields!od_qty.Value,
+                    Fields!od_soldqty.Value
                 )
-            ) *
-            CDbl(Fields!od_unitvalue.Value) *
-            CDbl(IIF(
-                Fields!sm_isdraft.Value = 0,
-                Fields!od_qty.Value,
-                Fields!od_soldqty.Value
-            )),
+            ),
             0
         )
     ) = 0,
     "",
-    "| A.M.R.R - " &amp; FORMAT(
+    "| A.M.R.R - " &amp;
+    FORMAT(
         SUM(
             IIF(
                 Fields!com_id.Value = 1 AND
                 Fields!item_istaxable.Value = False AND
                 Fields!IsSeparateBill.Value = True,
+
+                CDbl(Fields!od_rate.Value) *
+                CDbl(Fields!od_unitvalue.Value) *
                 CDbl(
                     IIF(
-                        IsNothing(Fields!led_isfreight.Value),
-                        Fields!od_rate.Value - 1,
-                        IIF(
-                            Fields!led_isfreight.Value = True,
-                            Fields!od_rate.Value,
-                            Fields!od_rate.Value - 1
-                        )
+                        Fields!sm_isdraft.Value = 0,
+                        Fields!od_qty.Value,
+                        Fields!od_soldqty.Value
                     )
-                ) *
-                CDbl(Fields!od_unitvalue.Value) *
-                CDbl(IIF(
-                    Fields!sm_isdraft.Value = 0,
-                    Fields!od_qty.Value,
-                    Fields!od_soldqty.Value
-                )),
+                ),
                 0
             )
         ),
