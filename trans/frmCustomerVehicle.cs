@@ -43,6 +43,7 @@ namespace standard.trans
         private DataGridViewComboBoxColumn update_vh_number;
         private DataGridViewTextBoxColumn update_led_deliveryorder;
         private DataGridViewButtonColumn btnUpdateVehicleNo;
+        private CheckBox checkBox1;
         private bool customerAscending = true;
 
         public int soid
@@ -66,11 +67,14 @@ namespace standard.trans
         public frmCustomerVehicle(frmSalesOrder salesOrderForm)
         {
             InitializeComponent();
+
+            checkBox1.CheckedChanged += checkBox1_CheckedChanged;
             dataGridView1.CellPainting += dataGridView1_CellPainting;
             dataGridView1.RowTemplate.Height = 35;
             dataGridView1.ColumnHeaderMouseClick += dataGridView1_ColumnHeaderMouseClick;
             dataGridView1.DataBindingComplete += dataGridView1_DataBindingComplete;
             dataGridView1.CellContentClick += dataGridView1_CellContentClick;
+
             // Style the row-level Update button.
             btnUpdateVehicleNo.FlatStyle = FlatStyle.Standard;
 
@@ -96,6 +100,7 @@ namespace standard.trans
             comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBox1.DisplayMember = "vh_number";
             comboBox1.ValueMember = "vh_id";
+
 
 
         }
@@ -196,6 +201,36 @@ namespace standard.trans
             }
         }
 
+
+        private void checkBox1_CheckedChanged(object sender, EventArgs e)
+        {
+            foreach (DataGridViewRow row in dataGridView1.Rows)
+            {
+                if (row.IsNewRow)
+                    continue;
+
+                bool isConverted = Convert.ToBoolean(row.Tag ?? false);
+
+                // Checked: Enable all checkboxes.
+                // Unchecked: Enable only non-converted records.
+                bool isReadOnly = !checkBox1.Checked && isConverted;
+
+                row.Cells["Select"].ReadOnly = isReadOnly;
+
+                row.Cells["Select"].Style.BackColor = isReadOnly ? Color.FromArgb(224, 224, 224) : Color.White;
+
+                // Clear selection when disabling a checkbox.
+                if (isReadOnly)
+                {
+                    row.Cells["Select"].Value = false;
+                }
+            }
+
+            dataGridView1.Refresh();
+        }
+
+
+
         private void dataGridView1_DataBindingComplete( object sender, DataGridViewBindingCompleteEventArgs e)
         {
             try
@@ -225,33 +260,38 @@ namespace standard.trans
 
                         var salesOrder = db.usp_salesorderSelect(soId, null, null, null, null, null).FirstOrDefault();
 
+
                         if (salesOrder != null)
                         {
+                            bool isConverted = salesOrder.so_isclose == true;
+
+                            // Store converted status for later use.
+                            row.Tag = isConverted;
+
                             DataGridViewCell cityCell = row.Cells["ledaddress2DataGridViewTextBoxColumn"];
 
-                            if (salesOrder.so_isclose == true)
+                            if (isConverted)
                             {
-                                // Already converted - Green City text
+                                // Already converted - Green City text.
                                 cityCell.Style.ForeColor = Color.Green;
                                 cityCell.Style.SelectionForeColor = Color.Green;
-
-                                // Disable Select checkbox for converted records.
-                                row.Cells["Select"].ReadOnly = true;
-                                row.Cells["Select"].Value = false;
-                                // Converted record - Select column background
-                                row.Cells["Select"].Style.BackColor =
-                                    System.Drawing.Color.FromArgb(224, 224, 224);
                             }
                             else
                             {
-                                // Not converted - Red City text
+                                // Not converted - Red City text.
                                 cityCell.Style.ForeColor = Color.Red;
                                 cityCell.Style.SelectionForeColor = Color.Red;
-
-                                // Allow selection for non-converted records.
-                                row.Cells["Select"].ReadOnly = false;
                             }
+
+                            // Select DL No checked = Enable ALL records.
+                            // Unchecked = Disable only converted records.
+                            row.Cells["Select"].ReadOnly = !checkBox1.Checked && isConverted;
+
+                            row.Cells["Select"].Value = false;
+
+                            row.Cells["Select"].Style.BackColor = row.Cells["Select"].ReadOnly ? Color.FromArgb(224, 224, 224) : Color.White;
                         }
+
                     }
                 }
             }
@@ -482,6 +522,13 @@ namespace standard.trans
         {
             try
             {
+                // Select DL No workflow - Ledger update only.
+                if (checkBox1.Checked)
+                {
+                    UpdateSelectedLedgersOnly();
+                    return;
+                }
+
                 dataGridView1.EndEdit();
 
                 // 1. Get only checked rows.
@@ -769,6 +816,227 @@ namespace standard.trans
         }
 
 
+
+
+        private void UpdateSelectedLedgersOnly()
+        {
+            try
+            {
+                dataGridView1.EndEdit();
+                uspGetCustomerVehicleDetailinSalesorderResultBindingSource.EndEdit();
+
+                // 1. Get selected records.
+                var selectedRows = dataGridView1.Rows
+                    .Cast<DataGridViewRow>()
+                    .Where(r => !r.IsNewRow &&
+                        r.Cells["Select"].Value != null &&
+                        Convert.ToBoolean(r.Cells["Select"].Value))
+                    .ToList();
+
+                if (selectedRows.Count == 0)
+                {
+                    MessageBox.Show(
+                        "Please select at least one record.",
+                        "Information",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    return;
+                }
+
+                // 2. Validate Vehicle No.
+                int selectedVehicleId;
+
+                if (comboBox1.SelectedIndex < 0 ||
+                    comboBox1.SelectedValue == null ||
+                    !int.TryParse(Convert.ToString(comboBox1.SelectedValue),
+                        out selectedVehicleId) ||
+                    selectedVehicleId <= 0 ||
+                    string.Equals(comboBox1.Text.Trim(),
+                        "---Select---", StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show(
+                        "Please select a valid Vehicle No.",
+                        "Vehicle No. Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    comboBox1.Focus();
+                    return;
+                }
+
+                // 3. Validate DL Order No. for all selected records.
+                var missingDLRows = selectedRows
+                    .Where(row => string.IsNullOrWhiteSpace(
+                        Convert.ToString(
+                            row.Cells["update_led_deliveryorder"].Value)))
+                    .ToList();
+
+                if (missingDLRows.Any())
+                {
+                    var missingCustomers = missingDLRows.Select(row =>
+                        Convert.ToString(
+                            row.Cells["lednameDataGridViewTextBoxColumn"].Value));
+
+                    MessageBox.Show(
+                        "Please enter Update DL Order No. for all selected records.\n\n" +
+                        "Customer Names:\n" +
+                        string.Join("\n", missingCustomers),
+                        "DL Order No. Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
+                // 4. Confirm update.
+                if (MessageBox.Show(
+                    "Are you sure you want to update Vehicle No. and DL Order No. " +
+                    "for " + selectedRows.Count + " selected records?",
+                    "Confirmation",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question) != DialogResult.Yes)
+                {
+                    return;
+                }
+
+                int updatedCount = 0;
+                int failedCount = 0;
+                List<string> errorMessages = new List<string>();
+
+                using (var db = new InventoryDataContext())
+                {
+                    // Get selected vehicle.
+                    var selectedVehicle = db.vehicles
+                        .SingleOrDefault(v => v.vh_id == selectedVehicleId);
+
+                    if (selectedVehicle == null)
+                    {
+                        MessageBox.Show(
+                            "Selected Vehicle No. was not found.",
+                            "Error",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    // 5. Update Ledger records only.
+                    foreach (DataGridViewRow row in selectedRows)
+                    {
+                        try
+                        {
+                            int ledgerId = Convert.ToInt32(
+                                row.Cells["ledidDataGridViewTextBoxColumn"].Value);
+
+                            string deliveryOrder = Convert.ToString(
+                                row.Cells["update_led_deliveryorder"].Value).Trim();
+
+                            var ledger = db.ledgermasters
+                                .SingleOrDefault(l => l.led_id == ledgerId);
+
+                            if (ledger == null)
+                            {
+                                failedCount++;
+                                errorMessages.Add(
+                                    "Ledger ID: " + ledgerId + " - Record not found.");
+                                continue;
+                            }
+
+                            // Update Vehicle No.
+                            ledger.vh_id = selectedVehicleId;
+                            ledger.led_vehicleno = selectedVehicle.vh_number;
+
+                            // Update DL Order No.
+                            ledger.led_deliveryorder = deliveryOrder;
+
+                            // Existing Ledger update stored procedure.
+                            db.usp_ledgermasterUpdate(
+                                ledgerId,
+                                ledger.led_agid,
+                                ledger.led_accountcode,
+                                ledger.led_accounttype,
+                                ledger.led_name,
+                                ledger.led_stlname,
+                                ledger.led_address,
+                                ledger.led_address1,
+                                ledger.led_shippingaddress1,
+                                ledger.led_shippingaddress2,
+                                ledger.led_address2,
+                                ledger.led_state,
+                                ledger.led_tname,
+                                ledger.led_taddress,
+                                ledger.led_taddress1,
+                                ledger.led_taddress2,
+                                ledger.led_pincode,
+                                ledger.led_transport,
+                                ledger.led_ownerphone,
+                                ledger.led_ownername,
+                                ledger.led_managername,
+                                ledger.led_managerphone,
+                                ledger.led_deliveryorder,
+                                ledger.led_vehicleno,
+                                ledger.led_tin,
+                                ledger.led_isfreight,
+                                ledger.led_check,
+                                ledger.led_cst,
+                                ledger.led_refno,
+                                global.ucode,
+                                global.comid,
+                                ledger.rt_id,
+                                ledger.vh_id,
+                                global.sysdate,
+                                ledger.led_ratetype,
+                                ledger.led_disper
+                            );
+
+                            updatedCount++;
+                        }
+                        catch (Exception ex)
+                        {
+                            failedCount++;
+
+                            errorMessages.Add(
+                                "Customer: " +
+                                Convert.ToString(
+                                    row.Cells["lednameDataGridViewTextBoxColumn"].Value) +
+                                " - " + ex.Message);
+                        }
+                    }
+                }
+
+                // 6. Display update summary.
+                string summary =
+                    "Ledger Update Completed!\n\n" +
+                    "Total Selected: " + selectedRows.Count + "\n" +
+                    "Successfully Updated: " + updatedCount + "\n" +
+                    "Failed: " + failedCount;
+
+                if (errorMessages.Count > 0)
+                {
+                    summary += "\n\nError Details:\n" +
+                        string.Join("\n", errorMessages);
+                }
+
+                MessageBox.Show(
+                    summary,
+                    "Ledger Update Status",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                // 7. Refresh grid.
+                LoadData(dtpfdate.Value.Date);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Ledger update failed: " + ex.Message,
+                    "Update Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+
+
         private TallyImportResult ImportConvertedSalesOrderToTally(int soId)
         {
             TallyImportResult result = new TallyImportResult();
@@ -932,14 +1200,8 @@ namespace standard.trans
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
             this.dtpfdate = new System.Windows.Forms.DateTimePicker();
             this.label1 = new System.Windows.Forms.Label();
+            this.checkBox1 = new System.Windows.Forms.CheckBox();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
-            this.vehicleBindingSource = new System.Windows.Forms.BindingSource(this.components);
-            this.uspGetCustomerVehicleDetailinSalesorderResultBindingSource = new System.Windows.Forms.BindingSource(this.components);
-            this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
-            this.cmdUpdate = new mylib.lightbutton();
-            this.lightbutton1 = new mylib.lightbutton();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
-            this.label2 = new System.Windows.Forms.Label();
             this.soidDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.sodateDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.vhidDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -950,8 +1212,15 @@ namespace standard.trans
             this.vhnumberDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.leddeliveryorderDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.update_vh_number = new System.Windows.Forms.DataGridViewComboBoxColumn();
+            this.vehicleBindingSource = new System.Windows.Forms.BindingSource(this.components);
             this.update_led_deliveryorder = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.btnUpdateVehicleNo = new System.Windows.Forms.DataGridViewButtonColumn();
+            this.uspGetCustomerVehicleDetailinSalesorderResultBindingSource = new System.Windows.Forms.BindingSource(this.components);
+            this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
+            this.cmdUpdate = new mylib.lightbutton();
+            this.lightbutton1 = new mylib.lightbutton();
+            this.comboBox1 = new System.Windows.Forms.ComboBox();
+            this.label2 = new System.Windows.Forms.Label();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
@@ -983,11 +1252,12 @@ namespace standard.trans
             this.tableLayoutPanel2.ColumnCount = 5;
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 170F));
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 168F));
-            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 196F));
-            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 188F));
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 586F));
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 376F));
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel2.Controls.Add(this.dtpfdate, 1, 0);
             this.tableLayoutPanel2.Controls.Add(this.label1, 0, 0);
+            this.tableLayoutPanel2.Controls.Add(this.checkBox1, 3, 0);
             this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel2.Location = new System.Drawing.Point(3, 3);
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
@@ -1025,6 +1295,19 @@ namespace standard.trans
             this.label1.Text = "Filter by Date";
             this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
+            // checkBox1
+            // 
+            this.checkBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.checkBox1.AutoSize = true;
+            this.checkBox1.Location = new System.Drawing.Point(927, 3);
+            this.checkBox1.Name = "checkBox1";
+            this.checkBox1.Size = new System.Drawing.Size(370, 38);
+            this.checkBox1.TabIndex = 2;
+            this.checkBox1.Text = "Update Only Ledger";
+            this.checkBox1.UseVisualStyleBackColor = true;
+            // 
             // dataGridView1
             // 
             this.dataGridView1.AllowUserToAddRows = false;
@@ -1056,9 +1339,132 @@ namespace standard.trans
             this.dataGridView1.Size = new System.Drawing.Size(1403, 587);
             this.dataGridView1.TabIndex = 1;
             // 
+            // soidDataGridViewTextBoxColumn
+            // 
+            this.soidDataGridViewTextBoxColumn.DataPropertyName = "so_id";
+            this.soidDataGridViewTextBoxColumn.HeaderText = "so_id";
+            this.soidDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.soidDataGridViewTextBoxColumn.Name = "soidDataGridViewTextBoxColumn";
+            this.soidDataGridViewTextBoxColumn.Visible = false;
+            this.soidDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // sodateDataGridViewTextBoxColumn
+            // 
+            this.sodateDataGridViewTextBoxColumn.DataPropertyName = "so_date";
+            this.sodateDataGridViewTextBoxColumn.HeaderText = "so_date";
+            this.sodateDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.sodateDataGridViewTextBoxColumn.Name = "sodateDataGridViewTextBoxColumn";
+            this.sodateDataGridViewTextBoxColumn.Visible = false;
+            this.sodateDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // vhidDataGridViewTextBoxColumn
+            // 
+            this.vhidDataGridViewTextBoxColumn.DataPropertyName = "vh_id";
+            this.vhidDataGridViewTextBoxColumn.HeaderText = "vh_id";
+            this.vhidDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.vhidDataGridViewTextBoxColumn.Name = "vhidDataGridViewTextBoxColumn";
+            this.vhidDataGridViewTextBoxColumn.Resizable = System.Windows.Forms.DataGridViewTriState.True;
+            this.vhidDataGridViewTextBoxColumn.Visible = false;
+            this.vhidDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // ledidDataGridViewTextBoxColumn
+            // 
+            this.ledidDataGridViewTextBoxColumn.DataPropertyName = "led_id";
+            this.ledidDataGridViewTextBoxColumn.HeaderText = "led_id";
+            this.ledidDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.ledidDataGridViewTextBoxColumn.Name = "ledidDataGridViewTextBoxColumn";
+            this.ledidDataGridViewTextBoxColumn.ReadOnly = true;
+            this.ledidDataGridViewTextBoxColumn.Visible = false;
+            this.ledidDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // Select
+            // 
+            this.Select.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.Select.FalseValue = false;
+            this.Select.HeaderText = "Select";
+            this.Select.IndeterminateValue = false;
+            this.Select.MinimumWidth = 8;
+            this.Select.Name = "Select";
+            this.Select.TrueValue = true;
+            // 
+            // ledaddress2DataGridViewTextBoxColumn
+            // 
+            this.ledaddress2DataGridViewTextBoxColumn.DataPropertyName = "led_address2";
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.ledaddress2DataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle1;
+            this.ledaddress2DataGridViewTextBoxColumn.HeaderText = "City";
+            this.ledaddress2DataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.ledaddress2DataGridViewTextBoxColumn.Name = "ledaddress2DataGridViewTextBoxColumn";
+            this.ledaddress2DataGridViewTextBoxColumn.ReadOnly = true;
+            this.ledaddress2DataGridViewTextBoxColumn.Width = 150;
+            // 
+            // lednameDataGridViewTextBoxColumn
+            // 
+            this.lednameDataGridViewTextBoxColumn.DataPropertyName = "led_name";
+            this.lednameDataGridViewTextBoxColumn.HeaderText = "Customer";
+            this.lednameDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.lednameDataGridViewTextBoxColumn.Name = "lednameDataGridViewTextBoxColumn";
+            this.lednameDataGridViewTextBoxColumn.ReadOnly = true;
+            this.lednameDataGridViewTextBoxColumn.Width = 300;
+            // 
+            // vhnumberDataGridViewTextBoxColumn
+            // 
+            this.vhnumberDataGridViewTextBoxColumn.DataPropertyName = "vh_number";
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
+            this.vhnumberDataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle2;
+            this.vhnumberDataGridViewTextBoxColumn.HeaderText = "Vehicle No.";
+            this.vhnumberDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.vhnumberDataGridViewTextBoxColumn.Name = "vhnumberDataGridViewTextBoxColumn";
+            this.vhnumberDataGridViewTextBoxColumn.ReadOnly = true;
+            this.vhnumberDataGridViewTextBoxColumn.Width = 200;
+            // 
+            // leddeliveryorderDataGridViewTextBoxColumn
+            // 
+            this.leddeliveryorderDataGridViewTextBoxColumn.DataPropertyName = "led_deliveryorder";
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
+            this.leddeliveryorderDataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle3;
+            this.leddeliveryorderDataGridViewTextBoxColumn.HeaderText = "Delivery Order";
+            this.leddeliveryorderDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.leddeliveryorderDataGridViewTextBoxColumn.Name = "leddeliveryorderDataGridViewTextBoxColumn";
+            this.leddeliveryorderDataGridViewTextBoxColumn.ReadOnly = true;
+            this.leddeliveryorderDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // update_vh_number
+            // 
+            this.update_vh_number.DataPropertyName = "vh_id";
+            this.update_vh_number.DataSource = this.vehicleBindingSource;
+            this.update_vh_number.DisplayMember = "vh_number";
+            this.update_vh_number.DisplayStyle = System.Windows.Forms.DataGridViewComboBoxDisplayStyle.ComboBox;
+            this.update_vh_number.HeaderText = "update Vehicle No.";
+            this.update_vh_number.MinimumWidth = 8;
+            this.update_vh_number.Name = "update_vh_number";
+            this.update_vh_number.Resizable = System.Windows.Forms.DataGridViewTriState.True;
+            this.update_vh_number.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
+            this.update_vh_number.ValueMember = "vh_id";
+            this.update_vh_number.Width = 200;
+            // 
             // vehicleBindingSource
             // 
             this.vehicleBindingSource.DataSource = typeof(standard.classes.vehicle);
+            // 
+            // update_led_deliveryorder
+            // 
+            this.update_led_deliveryorder.DataPropertyName = "Update Delivery No";
+            this.update_led_deliveryorder.HeaderText = "Update DL Order No.";
+            this.update_led_deliveryorder.MinimumWidth = 8;
+            this.update_led_deliveryorder.Name = "update_led_deliveryorder";
+            this.update_led_deliveryorder.Width = 200;
+            // 
+            // btnUpdateVehicleNo
+            // 
+            this.btnUpdateVehicleNo.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
+            this.btnUpdateVehicleNo.HeaderText = "Update VL No";
+            this.btnUpdateVehicleNo.MinimumWidth = 8;
+            this.btnUpdateVehicleNo.Name = "btnUpdateVehicleNo";
+            this.btnUpdateVehicleNo.ReadOnly = true;
+            this.btnUpdateVehicleNo.Text = "Update";
+            this.btnUpdateVehicleNo.UseColumnTextForButtonValue = true;
+            this.btnUpdateVehicleNo.Width = 119;
             // 
             // uspGetCustomerVehicleDetailinSalesorderResultBindingSource
             // 
@@ -1138,126 +1544,6 @@ namespace standard.trans
             this.label2.TabIndex = 3;
             this.label2.Text = "Update Vehicle No";
             this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // soidDataGridViewTextBoxColumn
-            // 
-            this.soidDataGridViewTextBoxColumn.DataPropertyName = "so_id";
-            this.soidDataGridViewTextBoxColumn.HeaderText = "so_id";
-            this.soidDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.soidDataGridViewTextBoxColumn.Name = "soidDataGridViewTextBoxColumn";
-            this.soidDataGridViewTextBoxColumn.Visible = false;
-            this.soidDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // sodateDataGridViewTextBoxColumn
-            // 
-            this.sodateDataGridViewTextBoxColumn.DataPropertyName = "so_date";
-            this.sodateDataGridViewTextBoxColumn.HeaderText = "so_date";
-            this.sodateDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.sodateDataGridViewTextBoxColumn.Name = "sodateDataGridViewTextBoxColumn";
-            this.sodateDataGridViewTextBoxColumn.Visible = false;
-            this.sodateDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // vhidDataGridViewTextBoxColumn
-            // 
-            this.vhidDataGridViewTextBoxColumn.DataPropertyName = "vh_id";
-            this.vhidDataGridViewTextBoxColumn.HeaderText = "vh_id";
-            this.vhidDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.vhidDataGridViewTextBoxColumn.Name = "vhidDataGridViewTextBoxColumn";
-            this.vhidDataGridViewTextBoxColumn.Resizable = System.Windows.Forms.DataGridViewTriState.True;
-            this.vhidDataGridViewTextBoxColumn.Visible = false;
-            this.vhidDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // ledidDataGridViewTextBoxColumn
-            // 
-            this.ledidDataGridViewTextBoxColumn.DataPropertyName = "led_id";
-            this.ledidDataGridViewTextBoxColumn.HeaderText = "led_id";
-            this.ledidDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.ledidDataGridViewTextBoxColumn.Name = "ledidDataGridViewTextBoxColumn";
-            this.ledidDataGridViewTextBoxColumn.ReadOnly = true;
-            this.ledidDataGridViewTextBoxColumn.Visible = false;
-            this.ledidDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // Select
-            // 
-            this.Select.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            this.Select.FalseValue = false;
-            this.Select.HeaderText = "Select";
-            this.Select.IndeterminateValue = false;
-            this.Select.Name = "Select";
-            this.Select.TrueValue = true;
-            // 
-            // ledaddress2DataGridViewTextBoxColumn
-            // 
-            this.ledaddress2DataGridViewTextBoxColumn.DataPropertyName = "led_address2";
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.ledaddress2DataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle1;
-            this.ledaddress2DataGridViewTextBoxColumn.HeaderText = "City";
-            this.ledaddress2DataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.ledaddress2DataGridViewTextBoxColumn.Name = "ledaddress2DataGridViewTextBoxColumn";
-            this.ledaddress2DataGridViewTextBoxColumn.ReadOnly = true;
-            this.ledaddress2DataGridViewTextBoxColumn.Width = 150;
-            // 
-            // lednameDataGridViewTextBoxColumn
-            // 
-            this.lednameDataGridViewTextBoxColumn.DataPropertyName = "led_name";
-            this.lednameDataGridViewTextBoxColumn.HeaderText = "Customer";
-            this.lednameDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.lednameDataGridViewTextBoxColumn.Name = "lednameDataGridViewTextBoxColumn";
-            this.lednameDataGridViewTextBoxColumn.ReadOnly = true;
-            this.lednameDataGridViewTextBoxColumn.Width = 300;
-            // 
-            // vhnumberDataGridViewTextBoxColumn
-            // 
-            this.vhnumberDataGridViewTextBoxColumn.DataPropertyName = "vh_number";
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
-            this.vhnumberDataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle2;
-            this.vhnumberDataGridViewTextBoxColumn.HeaderText = "Vehicle No.";
-            this.vhnumberDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.vhnumberDataGridViewTextBoxColumn.Name = "vhnumberDataGridViewTextBoxColumn";
-            this.vhnumberDataGridViewTextBoxColumn.ReadOnly = true;
-            this.vhnumberDataGridViewTextBoxColumn.Width = 200;
-            // 
-            // leddeliveryorderDataGridViewTextBoxColumn
-            // 
-            this.leddeliveryorderDataGridViewTextBoxColumn.DataPropertyName = "led_deliveryorder";
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
-            this.leddeliveryorderDataGridViewTextBoxColumn.DefaultCellStyle = dataGridViewCellStyle3;
-            this.leddeliveryorderDataGridViewTextBoxColumn.HeaderText = "Delivery Order";
-            this.leddeliveryorderDataGridViewTextBoxColumn.MinimumWidth = 8;
-            this.leddeliveryorderDataGridViewTextBoxColumn.Name = "leddeliveryorderDataGridViewTextBoxColumn";
-            this.leddeliveryorderDataGridViewTextBoxColumn.ReadOnly = true;
-            this.leddeliveryorderDataGridViewTextBoxColumn.Width = 150;
-            // 
-            // update_vh_number
-            // 
-            this.update_vh_number.DataPropertyName = "vh_id";
-            this.update_vh_number.DataSource = this.vehicleBindingSource;
-            this.update_vh_number.DisplayMember = "vh_number";
-            this.update_vh_number.DisplayStyle = System.Windows.Forms.DataGridViewComboBoxDisplayStyle.ComboBox;
-            this.update_vh_number.HeaderText = "update Vehicle No.";
-            this.update_vh_number.Name = "update_vh_number";
-            this.update_vh_number.Resizable = System.Windows.Forms.DataGridViewTriState.True;
-            this.update_vh_number.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
-            this.update_vh_number.ValueMember = "vh_id";
-            this.update_vh_number.Width = 200;
-            // 
-            // update_led_deliveryorder
-            // 
-            this.update_led_deliveryorder.DataPropertyName = "Update Delivery No";
-            this.update_led_deliveryorder.HeaderText = "Update DL Order No.";
-            this.update_led_deliveryorder.MinimumWidth = 8;
-            this.update_led_deliveryorder.Name = "update_led_deliveryorder";
-            this.update_led_deliveryorder.Width = 200;
-            // 
-            // btnUpdateVehicleNo
-            // 
-            this.btnUpdateVehicleNo.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
-            this.btnUpdateVehicleNo.HeaderText = "Update VL No";
-            this.btnUpdateVehicleNo.Name = "btnUpdateVehicleNo";
-            this.btnUpdateVehicleNo.ReadOnly = true;
-            this.btnUpdateVehicleNo.Text = "Update";
-            this.btnUpdateVehicleNo.UseColumnTextForButtonValue = true;
-            this.btnUpdateVehicleNo.Width = 119;
             // 
             // frmCustomerVehicle
             // 

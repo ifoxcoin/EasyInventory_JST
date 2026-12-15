@@ -206,6 +206,8 @@ namespace standard.trans
         private DataGridViewTextBoxColumn cCatID;
         private DataGridViewTextBoxColumn cItemID;
         private DataGridViewTextBoxColumn cCostAmount;
+        private TextBox textBox1;
+        private Label label1;
         frmMain _mainForm;
         public frmSalesOrder(frmMain main)
         {
@@ -223,6 +225,9 @@ namespace standard.trans
                 objsv.dgview.CellDoubleClick += dgSearch_CellDoubleClick;
                 LoadData();
                 AutoFill();
+
+                CalculateFreightAmount();
+
                 dtpsaldate.Select();
             }
             catch (Exception ex)
@@ -755,9 +760,12 @@ namespace standard.trans
             dgvSales.Focus();
         }
 
+
         private void dgopen_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
+            CalculateFreightAmount();
         }
+
 
         private void dgopen_RowsAdded(object sender, DataGridViewRowsAddedEventArgs e)
         {
@@ -769,13 +777,20 @@ namespace standard.trans
             calacTotal();
         }
 
+
         private void calacTotal()
         {
             List<string> list = new List<string>();
             list.Add("cQty");
+
             List<decimal> totalSNo = bus.getTotalSNo(dgvSales, "cSNo", list);
+
             txttotqty.Value = Convert.ToDecimal(totalSNo[0].ToString("N0"));
+
+            // Automatically calculate freight after loading grid data.
+            CalculateFreightAmount();
         }
+
 
         private void dgopen_KeyDown(object sender, KeyEventArgs e)
         {
@@ -1195,6 +1210,38 @@ namespace standard.trans
             MessageBox.Show("All today’s orders are converted.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
+
+        private void CalculateFreightAmount()
+        {
+            decimal totalFreight = 0m;
+
+            foreach (DataGridViewRow row in dgvSales.Rows)
+            {
+                if (row.IsNewRow)
+                    continue;
+
+                int categoryId = 0;
+                decimal qty = 0m;
+                decimal unitValue = 0m;
+                decimal rate = 0m;
+
+                int.TryParse(Convert.ToString(row.Cells["cCatID"].Value), out categoryId);
+                decimal.TryParse(Convert.ToString(row.Cells["cQty"].Value), out qty);
+                decimal.TryParse(Convert.ToString(row.Cells["cUnitValue"].Value), out unitValue);
+                decimal.TryParse(Convert.ToString(row.Cells["cRate"].Value), out rate);
+
+                // Same freight calculation as frmSales.
+                if (chkIsFrieght.Checked &&
+                    categoryId != 39 &&
+                    rate > 0m &&
+                    qty > 0m)
+                {
+                    totalFreight += unitValue * qty;
+                }
+            }
+
+            textBox1.Text = totalFreight.ToString("N2");
+        }
 
 
 
@@ -2218,6 +2265,7 @@ namespace standard.trans
                         lblGSTIN.Text = "GSTIN:" + lm.led_tin;
                         lblRateType.Text = lm.led_ratetype;
                         chkIsFrieght.Checked = lm.led_isfreight;
+                        CalculateFreightAmount();
                     }
                 }
             }
@@ -2833,6 +2881,8 @@ namespace standard.trans
             this.lbltotqty = new System.Windows.Forms.Label();
             this.txttotqty = new mylib.decimalbox(this.components);
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
+            this.textBox1 = new System.Windows.Forms.TextBox();
+            this.label1 = new System.Windows.Forms.Label();
             this.pnlentry = new System.Windows.Forms.Panel();
             this.dgvSales = new mylib.mygrid();
             this.cSNo = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -3257,9 +3307,9 @@ namespace standard.trans
             this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 85F));
             this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 110F));
             this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 70F));
-            this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 150F));
-            this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 110F));
-            this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 70F));
+            this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 112F));
+            this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 132F));
+            this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 86F));
             this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 100F));
             this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 150F));
             this.tablesum.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 70F));
@@ -3270,6 +3320,8 @@ namespace standard.trans
             this.tablesum.Controls.Add(this.lbltotqty, 0, 0);
             this.tablesum.Controls.Add(this.txttotqty, 1, 0);
             this.tablesum.Controls.Add(this.tableLayoutPanel2, 11, 0);
+            this.tablesum.Controls.Add(this.textBox1, 4, 0);
+            this.tablesum.Controls.Add(this.label1, 3, 0);
             this.tablesum.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tablesum.Location = new System.Drawing.Point(7, 544);
             this.tablesum.Margin = new System.Windows.Forms.Padding(5, 7, 5, 7);
@@ -3327,6 +3379,28 @@ namespace standard.trans
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel2.Size = new System.Drawing.Size(144, 37);
             this.tableLayoutPanel2.TabIndex = 11;
+            // 
+            // textBox1
+            // 
+            this.textBox1.BackColor = System.Drawing.Color.White;
+            this.textBox1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.textBox1.Location = new System.Drawing.Point(380, 3);
+            this.textBox1.Name = "textBox1";
+            this.textBox1.ReadOnly = true;
+            this.textBox1.Size = new System.Drawing.Size(121, 33);
+            this.textBox1.TabIndex = 12;
+            this.textBox1.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            // 
+            // label1
+            // 
+            this.label1.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.label1.AutoSize = true;
+            this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(100)))), ((int)(((byte)(151)))));
+            this.label1.Location = new System.Drawing.Point(268, 9);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(92, 25);
+            this.label1.TabIndex = 13;
+            this.label1.Text = "Freight ";
             // 
             // pnlentry
             // 
